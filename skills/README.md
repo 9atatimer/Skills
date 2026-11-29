@@ -15,7 +15,7 @@ and is the one to load first when unsure:
 
 | Phase | Skill |
 |---|---|
-| 1 Concept | `concept` |
+| 1 Concept | `concept` (+ `ux-brief`) |
 | 2 Design | `design` |
 | 3 Architecture | `architecture` |
 | 3b Planning | `planning` (+ `todo-plan`) |
