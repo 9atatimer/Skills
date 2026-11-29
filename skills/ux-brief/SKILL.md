@@ -1,6 +1,6 @@
 ---
 name: ux-brief
-description: "Writing a UX brief: the self-contained request a coding session hands to a design session (a Claude Design canvas or another design agent) so it can draw UX concepts -- screens for a TUI, a web GUI, or both -- for an idea in phase 1. Covers what the brief holds (roles, moments, what the user sees, realistic sample data, states, surface facts, look references, axes to explore), what it must leave out (mechanism, scope, pre-drawn layouts), where it lives (docs/concepts/<idea>/UX-BRIEF.<surface>.md) and how the returned concept is recorded. Load when a task asks for a UX brief, mockups, screens, wireframes, a TUI or web UI concept, or a request to a design agent. Skip for the statement of work and stories themselves (concept), design records (design), reviewing a concept document (designomatic), and building the UI in code (coding)."
+description: "Writing a UX brief: the self-contained request a coding session hands to a design session (a Claude Design canvas or another design agent) so it can draw UX concepts -- screens for a TUI, a web GUI, or both -- for an idea in phase 1. Covers what the brief holds (roles, moments, what the user sees, realistic sample data, states, surface facts, look references, axes to explore), what it must leave out (mechanism, scope, pre-drawn layouts), where it lives (docs/concepts/<idea>/UX-BRIEF.<surface>.md) and how the returned concept is recorded. Load when a task asks for a UX brief, mockups, screens, wireframes, a TUI or web UI concept, or a request to a design agent. Skip for the statement of work and stories themselves (concept), design records (design), reviewing a concept document (designomatic), building the UI in code (coding), and developer tooling (sdlc, Product or tooling)."
 ---
 
 # UX Brief
@@ -101,14 +101,18 @@ its first section and offer to open a concept beside it.
 - Pick the moments with the human. Three to six moments make a useful
   canvas; a brief that asks for every story gets thin screens for all
   of them.
+- Ask which moments go on which surface, whether the two surfaces share
+  one structure, and the fidelity. Write an answer the human did not
+  give as "unknown -- pick a default and say which"; never fill it in.
 - Read the Explore axes back to the human before you hand off. The axes
   are where their uncertainty is, and they should recognise it.
 
 ## Hand-off and return
 
-- The brief lives at `docs/concepts/<idea>/UX-BRIEF.<surface>.md`
-  (`<surface>` is `tui`, `web` or a theme name when one brief covers
-  both). It is disposable like the rest of the concept tree.
+- The brief lives at `docs/concepts/<idea>/UX-BRIEF.<surface>.md`, or
+  in the concept tree the repo's `AGENT.md` names. `<surface>` is `tui`,
+  `web`, or `both` when one brief covers both. It is disposable like the
+  rest of the concept tree.
 - The human pastes the brief into the design session, or attaches the
   file. Give them the path and say the brief is ready; do not summarise
   it back.
