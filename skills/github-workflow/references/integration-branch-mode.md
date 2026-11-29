@@ -57,6 +57,15 @@ Contents:
 - Never merge a topic PR with a red check or an open load-bearing
   finding (the gates skill, Spend Review Turns on Load-Bearing Fixes,
   defines load-bearing).
+- Green CI counts only if CI runs the tests of every component the topic
+  changes. Before the first agent merge, check what the workflows run.
+  Where a component has no CI job, add one and make it a required check
+  on the integration branch, before any topic that touches that component
+  merges. A trial merged seven topics on CI that ran one component's tests
+  out of four (sounddating #65).
+- Wait for checks with `gh pr checks <pr> --watch`, which follows every
+  check on the PR head. Do not collect run IDs once and watch them: a check
+  that starts after the list was taken is missed.
 
 ## Merging a topic PR
 
@@ -120,3 +129,9 @@ nothing in this mode deploys to prod.
 The draft integration PR body is the running log: what landed on the
 integration branch, what is next, and links to the open `needs-owner`
 issues. Update it at every merge into the integration branch.
+
+A topic merged into the integration branch has landed, for the
+retrospective skill. Run the retrospective after each significant topic,
+or after a few small ones, on its own topic PR. Do not wait for the
+integration PR to reach the default branch: by then the drift and the
+lessons of every topic are mixed together.
