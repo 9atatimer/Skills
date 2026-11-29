@@ -288,6 +288,9 @@ you review any documentation-only change.
 One PR comment, posted after triage, with the fixes already pushed. Never a
 running narration, never a promise of fixes not yet pushed. Read
 `references/briefs.md`, "The epilogue", for its contents before you post it.
+On a topic PR in integration-branch mode the posted epilogue is half of
+the gate that lets the agent merge it (the gates skill, Zero Unreviewed
+Code).
 
 ## Measuring the binding
 
