@@ -92,10 +92,18 @@ blocked by a gate is not authorization to move it.
 - **NEVER land code no one has reviewed. The target is 0% unreviewed
   code.** Every pushed commit must be looked at by a reviewer --
   agentic (OCR, Copilot, Codex) or human -- before the PR merges. Two
-  recorded exceptions, both in Spend Review Turns on Load-Bearing Fixes
+  recorded exceptions are in Spend Review Turns on Load-Bearing Fixes
   below: a documentation-only PR, which the self-review pass alone
   reviews, and a hygiene-only tail after the last agentic review, which
-  the handoff names for the human.
+  the handoff names for the human. The third is a topic PR in
+  integration-branch mode (next bullet).
+- **Integration-branch mode.** In a repo whose agent instruction file
+  names an integration branch, the agent merges a topic PR into that
+  branch on every check green and its self-review ledger posted, with no
+  agentic or human review required (a human may still review); never with a red check or an open
+  load-bearing finding. The law applies in full to the integration
+  branch's PR to the default branch, which only a human merges. The
+  github-workflow skill, Integration-branch mode (opt-in), has the rules.
 - **`review-settled` is this law as a commit status** (green iff every
   required reviewer's newest review is on the head and every thread is
   resolved). Never merge a PR whose tail commits nobody has seen. Never
@@ -124,7 +132,9 @@ the self-review skill; why it is mandatory every time is in
 `references/gate-detail.md`, "Why self-review is every time".
 
 - Self-review NEVER satisfies Zero Unreviewed Code, except on a
-  documentation-only PR, where it is the whole review (next section); the
+  documentation-only PR, where it is the whole review (next section),
+  and on a topic PR in integration-branch mode (Zero Unreviewed Code,
+  above); the
   agentic and human review rungs run unchanged everywhere else. Read
   `references/gate-detail.md`, "Self-review is not an independent
   reviewer", for why.

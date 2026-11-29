@@ -160,14 +160,27 @@ Read `references/landing-forks-and-tools.md`, "Two-Stage PR Workflow (fork + ups
 A session has at most one open PR in each repo it touches. Everything
 the session does in that repo goes onto that PR's branch, however
 unrelated the tasks: code, Key Decisions rows, review fixes and docs,
-each kind in its own commit so a reviewer can read it alone. Never stack
-PRs, and never split off a docs-only or design-record companion: a stack
+each kind in its own commit so a reviewer can read it alone. Outside
+integration-branch mode, never stack PRs, and never split off a docs-only or design-record companion: a stack
 lands only in order, a split leaves each PR citing text another has not
 landed, and every extra PR is another approval and another `gate` run.
 Once the session's PR has merged or closed, later work in that repo (the
 retrospective) is one new PR, from a fresh branch off the default
 branch. The fork flow above is one PR too: its Stage 1 PR closes when
-Stage 2 opens.
+Stage 2 opens. A repo in integration-branch mode (next) replaces this
+rule for work on its integration branch.
+
+### Integration-branch mode (opt-in)
+
+A repo is in this mode when its agent instruction file names an
+integration branch. Work there goes on topic branches cut from the
+integration branch, one topic PR open at a time. The agent merges a
+topic PR itself once every check is green and its self-review ledger is
+on the PR, with `git merge --no-ff` pushed as the bot, never through
+GitHub's merge, which would also merge the default branch. Only a human
+merges the integration branch's draft PR to the default branch. Read
+`references/integration-branch-mode.md` before you cut, merge, clean up
+or report on any branch in such a repo.
 
 ### Landing via tedium (merge bot)
 
