@@ -9,14 +9,14 @@ is for a design agent that has seen nothing else.
 - Skeleton
 - TUI checklist
 - Web checklist
-- Examples of Explore axes
+- Examples of open choices
 
 ## Skeleton
 
 ```markdown
 # UX brief: <idea> -- <surface>
 
-> **Phase:** 1 -- CONCEPT. A request for UX concepts, not a design.
+> **Phase:** 1 -- CONCEPT. A request for one UX concept, not a design.
 > **Date:** <date>  **Author:** <human> (captured with AI assistance)
 > **Surfaces:** <TUI | web | both>
 
@@ -65,13 +65,13 @@ a sensible default and say which" for any the human did not answer.>
 - Like: <reference> -- <the part they like and why>
 - Dislike: <reference> -- <the part they dislike and why>
 - Identity: <existing palette, type, design system or screens to
-  match; or "none -- explore">
+  match; or "none -- the designer's choice">
 - Feel: <the human's own words, if they used any>
 
-## Explore
+## Open choices
 
-- <axis>: <pole> vs <pole>
-- Directions wanted: <number>, differing on the axes above.
+- <question>: <pole> vs <pole>
+- Decide each of these yourself and say what you chose and why.
 
 ## Settled
 
@@ -82,7 +82,8 @@ a sensible default and say which" for any the human did not answer.>
 - Draw: <moments> on <surface>; <moments> on <surface>.
 - Parity: <same structure on both | best version for each>.
 - Fidelity: <wireframe | styled static | clickable between screens>.
-- Label each direction with a one-line name and the bet it makes.
+- Deliver one concept, not alternatives to choose between. Give it a
+  one-line name and the bet it makes.
 ```
 
 ## TUI checklist
@@ -112,9 +113,9 @@ a sensible default and say which" for any the human did not answer.>
 - Context: a page people visit once, or a tool left open in a tab all
   day; signed in or anonymous.
 
-## Examples of Explore axes
+## Examples of open choices
 
-Axes differ by idea; these show the shape, not a list to copy.
+Open choices differ by idea; these show the shape, not a list to copy.
 
 - One thing at a time vs everything at a glance.
 - Edit in place vs a separate edit screen or modal.

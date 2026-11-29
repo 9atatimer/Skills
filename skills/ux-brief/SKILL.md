@@ -1,13 +1,13 @@
 ---
 name: ux-brief
-description: "Writing a UX brief: the self-contained request a coding session hands to a design session (a Claude Design canvas or another design agent) so it can draw UX concepts -- screens for a TUI, a web GUI, or both -- for an idea in phase 1. Covers what the brief holds (roles, moments, what the user sees, realistic sample data, states, surface facts, look references, axes to explore), what it must leave out (mechanism, scope, pre-drawn layouts), where it lives (docs/concepts/<idea>/UX-BRIEF.<surface>.md) and how the returned concept is recorded. Load when a task asks for a UX brief, mockups, screens, wireframes, a TUI or web UI concept, or a request to a design agent. Skip for the statement of work and stories themselves (concept), design records (design), reviewing a concept document (designomatic), building the UI in code (coding), and developer tooling (sdlc, Product or tooling)."
+description: "Writing a UX brief: the self-contained request a coding session hands to a design session (a Claude Design canvas or another design agent) so it can draw one UX concept -- screens for a TUI, a web GUI, or both -- for an idea in phase 1. Covers what the brief holds (roles, moments, what the user sees, realistic sample data, states, surface facts, look references, open choices the designer decides), what it must leave out (mechanism, scope, pre-drawn layouts), where it lives (docs/concepts/<idea>/UX-BRIEF.<surface>.md) and how the returned concept is recorded. Load when a task asks for a UX brief, mockups, screens, wireframes, a TUI or web UI concept, or a request to a design agent. Skip for the statement of work and stories themselves (concept), design records (design), reviewing a concept document (designomatic), building the UI in code (coding), and developer tooling (sdlc, Product or tooling)."
 ---
 
 # UX Brief
 
 A UX brief asks a design session to draw what an idea could look like
-to the people who use it. The design session returns a UX concept: a
-canvas of screens, usually several directions side by side. The brief
+to the people who use it. The design session returns one UX concept: a
+canvas of screens in a single direction it commits to. The brief
 and the concept are phase 1 artifacts (the concept skill). They express
 intent; they do not design or architect, and nothing downstream may
 cite them as authority (sdlc, law 3).
@@ -32,11 +32,13 @@ most common way a UX concept comes back bland.
   decision, and making layout decisions is the job you are handing
   off. Write the layout only when the human said it, and mark it
   Settled.
-- **Widen, then name the axes.** The concept's job is to show the human
-  options they had not pictured. Name the open questions as axes the
-  directions should differ on (dense dashboard vs one thing at a time;
-  modal vs inline editing), and ask for a number of directions. Do not
-  pick the answer in the brief.
+- **Ask for one concept.** The human wants the design, not a set of
+  options to choose between, so the brief asks the design session to
+  commit to a single direction. Do not ask for directions, tracks,
+  variants or alternatives to choose between. List the open choices
+  the designer decides (dense dashboard vs one thing at a time;
+  modal vs inline editing), and ask it to say what it chose for each
+  and why. Do not pick the answer in the brief.
 - **Settled and open, labelled.** Every constraint is either something
   the human decided in front of you (Settled, in their words) or open.
   Never decide on the human's behalf, including what is out of scope.
@@ -64,7 +66,7 @@ session needs each:
 | States | draws empty, first run, busy, partial failure and too much, not only the happy path |
 | Surfaces | the environment facts for TUI and web (checklists in the template) |
 | Look | references the human likes and dislikes, each with the reason, and any existing visual identity to match |
-| Explore | the axes and the number of directions |
+| Open choices | the questions the designer decides, naming its answer to each |
 | Settled | the human's decisions the concept must respect |
 | Ask | which moments to draw on which surface, the fidelity, and whether the TUI and web versions must be the same application |
 
@@ -104,8 +106,8 @@ its first section and offer to open a concept beside it.
 - Ask which moments go on which surface, whether the two surfaces share
   one structure, and the fidelity. Write an answer the human did not
   give as "unknown -- pick a default and say which"; never fill it in.
-- Read the Explore axes back to the human before you hand off. The axes
-  are where their uncertainty is, and they should recognise it.
+- Read the open choices back to the human before you hand off. They
+  are where the human's uncertainty is, and they should recognise it.
 
 ## Hand-off and return
 
@@ -117,9 +119,9 @@ its first section and offer to open a concept beside it.
   file. Give them the path and say the brief is ready; do not summarise
   it back.
 - When the concept returns, record in `CONCEPT.md` Notes the link to
-  the canvas, which direction the human preferred and why, and any new
+  the canvas, what the human kept and what they want changed, and any new
   story the screens surfaced. The canvas is evidence of what the human
   wants, like a spike finding: phase 2 re-derives the design from the
   concept and that record, and never copies a layout as spec.
 - A second round is a new brief or an amended one in the same file,
-  naming what to keep from the chosen direction and what to change.
+  naming what to keep from the concept and what to change.
