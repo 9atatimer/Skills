@@ -218,3 +218,23 @@ The incident behind the invariant `A reviewer reads a SHA without checking it ou
   tree; the author's next two commits in each of two repos landed on a
   detached HEAD and were recovered only because the branch was still an
   ancestor.
+
+## Checking the fix plan
+
+A fix plan is written from the findings and nobody has reviewed it, so
+it can bring in a defect of its own. The verifier checks each planned
+fix, in the same call as the rows, for:
+
+- the record rule the fix serves, quoted, and whether the fix holds
+  against it (a finding's premise can be wrong);
+- a new oracle: an outcome, cost or timing that now depends on someone
+  else's state;
+- a starvation, retention or wedge failure that the fix moves elsewhere;
+- a split that is not carried through: a resource split on the server
+  but not on the wire or in every client that holds it;
+- a guard that writes nothing but answers differently from a write.
+
+Only a fix the verifier upheld goes to the builder. A fix the verifier
+rejects is rewritten once by the author, using the verifier's reasons,
+and is not verified again. If a fix is load-bearing, the change then
+gets its single re-review (SKILL.md, Re-review).
