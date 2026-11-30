@@ -17,6 +17,7 @@ Contents:
 - When to stop and ask
 - No hygiene until the integration branch is ready
 - Stages
+- A push to the integration branch is not a security control
 - Reporting
 
 ## Declaring the mode
@@ -123,6 +124,19 @@ cleanup; do it in one pass at the end.
 
 The repo's CI deploys the integration branch to the preview tier, and
 nothing in this mode deploys to prod.
+
+## A push to the integration branch is not a security control
+
+The agent merges into the integration branch with no human review, so
+anything a push to that branch can edit guards against accidents only:
+a preflight, a guard script, an allowlist in the workflow. A push can
+rewrite the workflow and remove it. Its name and comment say so (for
+example `accident guard`, never `security check`). What holds against a
+bad push is outside the repo: a separate account or vault for preview, a
+human reviewer on the deploy Environment, or a ruleset the bot cannot
+bypass. Choosing one is the owner's decision: file a `needs-owner` issue
+and build the guard as accident-only scaffolding (Decisions that are the
+owner's).
 
 ## Reporting
 
