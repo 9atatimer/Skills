@@ -206,6 +206,23 @@ the evidence or the reason; say when two rows are one defect.
 One verifier for the whole decision, not one per row: it sees how rows
 relate -- one defect raised twice, or a fix for one that breaks another.
 
+**The verifier rules on the fix plan too.** When the author has planned
+a fix for each row, put the plan in the brief and ask, row by row,
+whether the fix holds. A fix plan written from the findings is the most
+error-prone artifact in the review. In one run of seven topics, the
+verifier found a defect in the plan itself in every one, before any of
+it was built. Ask the verifier to check each fix for:
+- the record rule it serves, quoted, and whether the fix holds against
+  it (a finding's premise can be wrong);
+- a new oracle: an outcome, cost or timing that now depends on someone
+  else's state;
+- starvation, retention or wedge failures the fix moves elsewhere;
+- a split that is not carried through: a resource split on the server
+  but not on the wire or in every client that holds it;
+- a guard that writes nothing but answers differently from a write.
+
+Only the plan the verifier upheld goes to the builder.
+
 ## The judge brief
 
 Read `references/briefs.md`, "The judge brief", before you spawn a judge
@@ -230,6 +247,10 @@ to rule on a finding the author rebuts.
   follows from the old premise (the claims, table cells and rules built
   on it), not for the issue number, because most restatements never
   cite one.
+- **A fix quotes the rule it serves.** Before a fix is built, or an
+  issue is filed from a finding, quote the design or record rule the
+  finding says is broken, and decline the fix when the rule does not
+  say so. A fix built on a misread rule can be the defect.
 - **Do not fold.** A finding is evidence, not authority. Folding on every
   finding to make the ledger clean is the failure this skill exists to
   prevent; so is waving them all away.

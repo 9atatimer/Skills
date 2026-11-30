@@ -124,6 +124,15 @@ cleanup; do it in one pass at the end.
 The repo's CI deploys the integration branch to the preview tier, and
 nothing in this mode deploys to prod.
 
+The agent merges into the integration branch with no human review, so
+anything a push to that branch can edit is not a security control,
+however strict it looks: a preflight, a guard script, an allowlist in
+the workflow. It guards against accidents only, and it is named that
+way. A push can rewrite the workflow and remove the check. What holds
+against a bad push is outside the repo: a separate account or vault for
+preview, a human reviewer on the deploy Environment, or a ruleset the
+bot cannot bypass. Which of those applies is the owner's decision.
+
 ## Reporting
 
 The draft integration PR body is the running log: what landed on the
