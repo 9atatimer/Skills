@@ -124,7 +124,7 @@ never close and reopen one.
   `/land` given while `hold` is on is kept, and lands the PR when `hold`
   comes off. Remove `hold` once `gate` is green on the head, every review
   finding has a disposition and a resolved thread, and the self-review
-  epilogue and any preview are done. When the owner must decide
+  epilogue is posted. When the owner must decide
   something, keep `hold` and say why in the PR. Read
   `references/landing-forks-and-tools.md`, "A held PR", before you
   remove `hold`.

@@ -170,7 +170,8 @@ them (9atatimer/tds-utils PR#808, 2026-11-15).
 
 On an enrolled repo whose `tedium.toml` lists `hold` in `block_labels`,
 a reviewer's `/land` on a PR carrying `hold` is kept, not refused, when
-the PR would otherwise pass: it has the approvals tedium checks. Tedium
+the PR would otherwise pass preflight (it has the approvals tedium
+checks, for example). Tedium
 answers that it is held, and lands the PR when `hold` comes off, with no
 second `/land`. A `/land` that also lacks an approval is refused and not
 kept. A push dismisses the approval on a repo whose ruleset dismisses
