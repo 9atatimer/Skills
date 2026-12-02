@@ -105,13 +105,6 @@ Structure every script in clear sections, in this order:
   (`REF=...`) and is called bare, never inside `$(...)`. Both bugs were
   in one helper and were caught before commit, only by running the
   step's script against the real `op` (tds-utils PR#716).
-- **Text a CI step prints from a pull request can command the runner.**
-  The GitHub Actions runner reads a log line that starts with `::` as a
-  workflow command (`::add-mask::`, `::stop-commands::`, `::error::`),
-  and a pull request controls its files, paths and titles. Before a step
-  writes such text to stdout or stderr, replace its newlines and other
-  control characters and give every line a fixed prefix, or wrap the
-  output in `::stop-commands::<random token>` and `::<random token>::`.
 - **A function called in a condition runs with `set -e` off, for its
   whole call tree:** `if f`, `elif f`, `while f`, `until f`, `! f`, and
   `f` before the last operand of `&&` or `||` (`f || x`, `f && x`). A
