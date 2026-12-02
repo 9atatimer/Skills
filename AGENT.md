@@ -119,9 +119,8 @@ job summary) lists only lost tokens, not lost meaning. In
 [Skills PR#165](https://github.com/9atatimer/Skills/pull/165) the Reviewer
 Selection rewrite lost "a bot finding is a bug report, not a verdict" and
 the turn-budget rule, and only the self-review verifier caught it. Before
-committing a rewrite, run the removal report against the branch's merge
-base, read `git diff -U0 | grep '^-'` for the old section, and name where
-each removed rule and each reported token now lives.
+committing a rewrite, follow the agent-instructions skill's deletions
+check (Editing AGENT.md and the global file).
 
 **A fleet rule has copies outside this repo.** The reviewer policy is
 restated in each repo's `AGENT.md`, in tds-utils `clai.d/AGENT.global.md`

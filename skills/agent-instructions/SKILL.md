@@ -212,17 +212,17 @@ short rule that applies whatever the case in the summary itself.
 - **Remove when you add.** Agents add text and rarely remove it. When
   you add a rule, look for one it replaces, one whose reason no longer
   holds, and one a mechanism now enforces.
-- **A rewrite is checked by its deletions.** Run the removal report,
-  `scripts/removal-report.mjs` in the Skills repo, against the merge
-  base of your branch; on a Skills PR the `ci` job writes it to the job
-  summary, and the Skills repo's `docs/ops/removal-report.md` has the
-  command. It lists, by section, the numbers, code spans, links,
-  negation and condition words and list items the edit lost. For each
-  one, name where the rule now lives or why it is gone. The report
-  counts tokens and does not read meaning, so also read the removed and
-  changed lines of the diff: a rule reworded without losing a counted
-  token is not in it. Where the script is not at hand, that read is the
-  whole check.
+- **A rewrite is checked by its deletions.** When a checkout of the
+  Skills repo is at hand, run its `scripts/removal-report.mjs` from your
+  repo's root against the merge base of your branch and the default
+  branch (the Skills repo's `docs/ops/removal-report.md` has the
+  command); on a Skills PR the `ci` job also writes the report to the
+  job summary. It lists, by section, the counted tokens the edit lost,
+  such as a number, a code span or a "never". For each one, name where
+  the rule now lives or why it is gone. In every repo, also read the
+  removed and changed lines of the diff: the report counts tokens and
+  does not read meaning, so a rule reworded without losing a counted
+  token is not in it.
 - **A fleet rule has copies.** When you change a rule, search the
   consumer repos and the global file for the same noun and change each
   copy in the same piece of work.
@@ -245,5 +245,5 @@ short rule that applies whatever the case in the summary itself.
 - The file is within its size target, or the PR says what will move out.
 - For a skill: the description says what, when and where it stops; the
   loading cases exist and were run.
-- For a rewrite: every line of the removal report and every removed
-  rule is accounted for.
+- For a rewrite: every removed rule, and every line of the removal
+  report where one was run, is accounted for.
