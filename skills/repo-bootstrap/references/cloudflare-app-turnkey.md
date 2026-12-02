@@ -63,6 +63,13 @@ These need no laptop and no `op`; ask for them together, at the start.
   repos/<o>/<r>/collaborators/9atatimer-bot/permission --jq .permission`
   reads `write` or `admin`. Without it the bot reads 404 on the repo and
   can neither push nor open a PR.
+- **Re-sync the landing bot's reviewers** (owner-phone), once the bot
+  holds push and the GitHub root has enrolled the repo: open the landing
+  bot's `api/admin/sync-project?project=<repo id>` page (behind Access;
+  the id is `gh api repos/<o>/<r> --jq .id`). The landing bot copies who
+  may `/land` from GitHub only when asked, so until then the bot's
+  `/land` answers "Permission denied". Evidence: a `/land` from the bot
+  is queued, not refused.
 - **Make one headless vault per tier** (owner-phone), named
   `Infra-Svc-<App>-Nonprod` and `Infra-Svc-<App>-Prod`, with
   service-account access allowed (a setting chosen at creation). The
@@ -149,6 +156,14 @@ re-mint is live:
   expected count, then `atlantis apply -p <app>-tokens`.
 - `atlantis plan -p <app>-access`, read it, then `atlantis apply -p
   <app>-access`.
+- An apply that answers "no current plan status found; run `atlantis
+  plan` before apply" has lost its plan: post the plan again, read it,
+  and apply again.
+- Wait for the server's reply comment, not for `gh pr checks --watch`:
+  the server sets its pending statuses a few seconds after the comment,
+  so a checks watch started at once sees nothing pending and returns
+  before the plan exists. A background command that exits when the PR's
+  newest comment is the server's is the wait.
 
 Then push the records onto PR C: each root's Live column in the module
 index, its registry rows, the apply dates in each README. These paths
@@ -254,9 +269,13 @@ its `dns` rung, because no Worker exists yet.
   `gh variable list` shows it.
 - **First preview deploy**: the next merge to `main`, or a dispatch on
   `main`; GitHub lists a workflow for dispatch only once it is on
-  `main`. The first probe may fail while the Custom Domain's
-  certificate is issued; re-run it after some minutes. Evidence: the
-  run is green, its gate probe included.
+  `main`. Set `DEPLOY_ENABLED` before the app PR merges, or the merge's
+  own run is skipped and a dispatch is needed. The first probe can fail
+  twice over while the new Custom Domain settles: `Could not resolve
+  host`, then a TLS failure (`curl` status `000`) while the certificate
+  is issued. Wait until an unauthenticated request to the hostname
+  answers `302` to the Access login, then re-run the failed job.
+  Evidence: the run is green, its gate probe included.
 - **Verify preview**: the readiness ladder reaches `gate PASS`, and a
   signed-in request to the health endpoint answers `200` with the tier
   and the deployed commit (the cloudflare-hosting skill, Verification
