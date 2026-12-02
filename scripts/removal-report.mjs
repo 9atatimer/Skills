@@ -71,8 +71,10 @@ const LINK =
 const NUMBER = /(?<![A-Za-z0-9_.])\d+(?:[.,-]\d+)*%?/g;
 const WORD = /[a-z]+(?:'[a-z]+)?/g;
 
-function emptySection(key) {
-  return { key, prose: [], fences: [], "list items": 0, "table rows": 0 };
+// A section as split: its heading title, its prose lines as written, and
+// its fenced blocks. Lines are classified later, in tokenize.
+function emptySection(key, title = "") {
+  return { key, title, lines: [], fences: [] };
 }
 
 // The fence a line opens, or null. A backtick fence's info string holds no
@@ -103,18 +105,7 @@ function headingSection(h, stack, seen) {
   const path = stack.map((s) => s.title).join(" > ");
   const n = (seen.get(path) ?? 0) + 1;
   seen.set(path, n);
-  const section = emptySection(n > 1 ? `${path} (${n})` : path);
-  section.prose.push(title);
-  return section;
-}
-
-// Count a prose line's list item or table row and keep its text. An
-// ordered-list marker is counted as a list item, not as a number.
-function addProseLine(section, line) {
-  if (THEMATIC_BREAK.test(line)) return;
-  if (LIST_ITEM.test(line)) section["list items"]++;
-  if (TABLE_ROW.test(line) && !TABLE_SEPARATOR.test(line)) section["table rows"]++;
-  section.prose.push(line.replace(ORDERED_MARKER, "$1"));
+  return emptySection(n > 1 ? `${path} (${n})` : path, title);
 }
 
 // Split a file into sections by ATX heading, outside fenced blocks. A
@@ -137,7 +128,7 @@ function splitSections(text) {
     } else if (HEADING.test(line)) {
       sections.push(headingSection(line.match(HEADING), stack, seen));
     } else {
-      addProseLine(cur, line);
+      cur.lines.push(line);
     }
   }
   if (fence) sections[sections.length - 1].fences.push(fenceToken(fence));
@@ -154,7 +145,12 @@ function fenceToken({ lang, body }) {
 // is not read as a link or a number; link targets come out before numbers
 // for the same reason.
 function tokenize(section) {
-  let prose = section.prose.join("\n");
+  // A thematic break is neither prose nor a list item. An ordered-list
+  // marker is counted as a list item, not as a number.
+  const lines = section.lines.filter((l) => !THEMATIC_BREAK.test(l));
+  const listItems = lines.filter((l) => LIST_ITEM.test(l)).length;
+  const tableRows = lines.filter((l) => TABLE_ROW.test(l) && !TABLE_SEPARATOR.test(l)).length;
+  let prose = [section.title, ...lines.map((l) => l.replace(ORDERED_MARKER, "$1"))].join("\n");
   const code = [];
   prose = prose.replace(CODE_SPAN, (_, _ticks, content) => {
     code.push(content.replace(/\s+/g, " ").trim());
@@ -175,8 +171,8 @@ function tokenize(section) {
     "link targets": links,
     negations: words.filter((w) => NEGATIONS.has(w) || w.endsWith("n't")),
     conditions: words.filter((w) => CONDITIONS.has(w)),
-    "list items": section["list items"],
-    "table rows": section["table rows"],
+    "list items": listItems,
+    "table rows": tableRows,
     words: new Set(words),
   };
 }
