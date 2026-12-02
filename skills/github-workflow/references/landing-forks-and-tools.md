@@ -8,6 +8,7 @@ Contents:
 
 - Two-Stage PR Workflow (fork + upstream)
 - Landing via tedium (merge bot)
+- A held PR
 - GitHub Tool Usage
 - Why the fork split
 
@@ -18,9 +19,8 @@ the personal account:
 
 - Push the branch to `origin` (the fork).
 - Open the PR against the fork's default branch as a draft, and mark it
-  ready only after the self-review epilogue is posted: a fork is not
-  enrolled in tedium, so the draft rule in Single PR Workflow, above,
-  applies.
+  ready only after the self-review epilogue is posted. Stage 1 never
+  lands through tedium, so it takes no `hold`.
 - Once it is ready, say so in the handoff: a fork carries no OCR caller,
   so summon nothing there (the gates skill, Reviewer Selection); Stage 1
   is where a human-summoned Copilot review bills the personal account. A
@@ -30,10 +30,11 @@ the personal account:
 
 Stage 2, the upstream PR, is the production PR:
 
-- Open a new PR from the same branch against the upstream default branch
-  as Single PR Workflow, above, says for the upstream repo: with `hold`
-  when it is enrolled in tedium, otherwise as a draft marked ready only
-  after the self-review epilogue is posted on it.
+- Open a new PR from the same branch against the upstream default branch.
+  If the upstream repo is enrolled in tedium, open it ready for review
+  with `hold` and remove `hold` as `SKILL.md`, Single PR Workflow, says;
+  otherwise open it as a draft and mark it ready only after the
+  self-review epilogue is posted on it.
 - Land it through tedium if the repo is enrolled, otherwise the human
   reviews and merges.
 - Close the Stage 1 PR.
@@ -164,6 +165,20 @@ rebase or force-push), push, and comment `/land` again: the push cancels
 the old batch ("Canceled.") and the new `/land` queues a fresh one.
 Review approvals survive a merge commit where the Landing ruleset keeps
 them (9atatimer/tds-utils PR#808, 2026-11-15).
+
+### A held PR
+
+On an enrolled repo whose `tedium.toml` lists `hold` in `block_labels`,
+a reviewer's `/land` on a PR carrying `hold` is kept, not refused, when
+the PR would otherwise pass: it has the approvals tedium checks. Tedium
+answers that it is held, and lands the PR when `hold` comes off, with no
+second `/land`. A `/land` that also lacks an approval is refused and not
+kept. A push dismisses the approval on a repo whose ruleset dismisses
+stale approvals, so after a push the kept `/land` waits for a new
+approval. `/land cancel`, `/cancel` and closing the PR withdraw it.
+Removing `hold` is therefore what lands a PR the owner has `/land`ed:
+remove it only when the work on the PR is done. Your own `/land` still
+needs every precondition above, `hold` absent among them.
 
 ## GitHub Tool Usage
 

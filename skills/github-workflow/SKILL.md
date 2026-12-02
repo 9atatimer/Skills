@@ -120,25 +120,26 @@ never close and reopen one.
   that the push succeeded: a squash or rebase gives the commits new SHAs,
   so ancestry of your own SHA proves nothing.
 - On a repo enrolled in tedium (below), open the PR ready for review
-  with the `hold` label, so CI runs and the owner may approve and `/land`
-  it at once; tedium keeps that `/land` while `hold` is on. Remove `hold`
-  once `gate` is green on the head, every review finding has a
-  disposition and a resolved thread, and the self-review epilogue is
-  posted: removing it lands a `/land`ed PR. When the owner must decide
-  something, keep `hold` and say why in the PR.
-- Elsewhere, open the PR as a draft and mark it ready only after the
-  epilogue is posted: the owner lands a green ready PR on sight. Never
-  use a `[WIP]` title in place of draft status.
-- Summon the agentic reviewer once the epilogue is posted.
-- Preview the ready PR on the preview tier before asking the owner to
-  land it, dispatched as the bot. Never prod; nothing for a
+  with the `hold` label, so CI runs while the owner reads it; an approved
+  `/land` given while `hold` is on is kept, and lands the PR when `hold`
+  comes off. Remove `hold` once `gate` is green on the head, every review
+  finding has a disposition and a resolved thread, and the self-review
+  epilogue and any preview are done. When the owner must decide
+  something, keep `hold` and say why in the PR. Read
+  `references/landing-forks-and-tools.md`, "A held PR", before you
+  remove `hold`.
+- On a repo not enrolled in tedium, open the PR as a draft and mark it
+  ready only after the epilogue is posted: the owner lands a green ready
+  PR on sight. Never use a `[WIP]` title in place of draft status.
+- Preview the PR on the preview tier once the epilogue is posted and
+  before asking the owner to land it, dispatched as the bot. Never prod; nothing for a
   documentation-only PR. Unprompted, preview only a branch up to date
   with the default branch whose diff leaves the deploy machinery alone. Read `references/preview-and-identity.md`,
   "Preview the ready PR", before you dispatch a preview or tell the owner
   a PR is ready to land.
 - Title it as a conventional-commit summary: `feat(scope): short description`.
-- AI review: summon OCR on Demand with a `/ocr` PR comment, at the point
-  above, when the diff holds a file OCR reads; an all-Markdown PR gets the
+- AI review: once the epilogue is posted, summon OCR on Demand with a
+  `/ocr` PR comment when the diff holds a file OCR reads; an all-Markdown PR gets the
   self-review pass instead, and Copilot and Codex review only when the
   human summons them (the gates skill, Reviewer Selection). Re-summon OCR with
   a fresh `/ocr` only after a push that carries a load-bearing fix. A
