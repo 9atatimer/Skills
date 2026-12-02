@@ -296,6 +296,17 @@ Before you post the first reply, read
 `references/review-loop.md`, "Automated Review Response", for the steps,
 the reply conventions and the tool fallbacks.
 
+## CI steps that print pull-request text
+
+A GitHub Actions runner reads a log line that starts with `::` as a
+workflow command (`::add-mask::`, `::error::`), and a pull request,
+a fork's included, controls its files, paths and titles. Before a CI
+step prints such text, give every printed line a fixed prefix that does
+not start with `::`, and replace each control character other than the
+newline, and the Unicode line and paragraph separators, with a space.
+
+---
+
 ## Related
 
 - the self-review skill -- the adversarial pass on your own diff

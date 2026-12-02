@@ -111,5 +111,14 @@ new class or word, and run `npm test`. The script has no dependency and
 makes no network call; keep it that way, because the CI step runs it on
 every PR.
 
+The CI step writes the report to the public step log, where a line that
+starts with `::` is a workflow command, and the report quotes text from
+the PR. So every line the report prints starts with a fixed prefix, and
+`formatReport` replaces every character in `UNSAFE` with a space:
+control characters other than the newline, plus U+0085, U+2028 and
+U+2029, which can also split a line. Keep both when you change the output; the test
+"the report prints no control character from a token or a path" checks
+them.
+
 The design notes and the token classes come from
 [9atatimer/Skills Issue#289](https://github.com/9atatimer/Skills/issues/289).
