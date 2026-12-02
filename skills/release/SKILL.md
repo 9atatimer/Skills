@@ -149,6 +149,9 @@ reader; keep it legible to a human.
 - The owner may put any branch on preview, in any state: a WIP branch,
   a draft, a branch failing CI. When the owner says to deploy it,
   dispatch it, name any risk in one line, and do not hold it back.
+- A repo whose preview Environment allows `main` only, because its
+  preview token reaches prod, has no branch preview: say so and give the
+  owner the PR instead.
 
 ## Distribution
 

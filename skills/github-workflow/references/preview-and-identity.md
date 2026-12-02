@@ -23,6 +23,8 @@ Contents:
   whose diff leaves the deploy machinery alone (workflows, Terraform,
   deploy scripts, Durable Object migrations). When the owner says to
   deploy a branch, any branch in any state, dispatch it and name the risk.
+  A repo whose preview Environment allows `main` only has no branch
+  preview; say so instead of dispatching.
 
 ## Bot identity mechanics
 

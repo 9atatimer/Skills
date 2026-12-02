@@ -45,8 +45,9 @@ they implement.
 - **Machine consumers** (a smoke test, CI, an agent session) get a
   service token and a `non_identity` policy each, attached behind the
   human policy at `precedence` 2 onward. Never a `bypass`: a bypass on
-  the paths under test publishes exactly those paths. Minting is
-  laptop-only (the infra-credentials skill).
+  the paths under test publishes exactly those paths. Minting runs
+  where the infra repo's authority table puts it (the infra-credentials
+  skill, Minting).
 - **Sign-in** is Cloudflare's built-in One-Time PIN. No identity
   provider is configured for a plain gate; nobody needs an account.
   When the app behind the hostname keys accounts by the asserted email,
