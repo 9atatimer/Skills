@@ -75,6 +75,48 @@ function emptySection(key) {
   return { key, prose: [], fences: [], "list items": 0, "table rows": 0 };
 }
 
+// The fence a line opens, or null. A backtick fence's info string holds no
+// backtick: "```x``` is" is an inline span, not a fence.
+function openFence(line) {
+  const open = line.match(FENCE_OPEN);
+  if (!open || (open[2][0] === "`" && open[3].includes("`"))) return null;
+  return { indent: open[1].length, marker: open[2], lang: open[3].trim().split(/\s+/)[0] || "", body: [] };
+}
+
+function closesFence(line, fence) {
+  const close = line.match(/^\s*(`{3,}|~{3,})\s*$/);
+  return Boolean(close) && close[1][0] === fence.marker[0] && close[1].length >= fence.marker.length;
+}
+
+// A fence body line, less the opening fence's indentation.
+function fenceLine(line, fence) {
+  return line.slice(Math.min(fence.indent, line.length - line.trimStart().length));
+}
+
+// The new section a heading opens. `stack` holds the open headings and
+// `seen` counts each key, so a repeated path gets " (2)"; both are updated.
+function headingSection(h, stack, seen) {
+  const level = h[1].length;
+  const title = h[2].replace(HEADING_CLOSE, "").trim();
+  while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+  stack.push({ level, title });
+  const path = stack.map((s) => s.title).join(" > ");
+  const n = (seen.get(path) ?? 0) + 1;
+  seen.set(path, n);
+  const section = emptySection(n > 1 ? `${path} (${n})` : path);
+  section.prose.push(title);
+  return section;
+}
+
+// Count a prose line's list item or table row and keep its text. An
+// ordered-list marker is counted as a list item, not as a number.
+function addProseLine(section, line) {
+  if (THEMATIC_BREAK.test(line)) return;
+  if (LIST_ITEM.test(line)) section["list items"]++;
+  if (TABLE_ROW.test(line) && !TABLE_SEPARATOR.test(line)) section["table rows"]++;
+  section.prose.push(line.replace(ORDERED_MARKER, "$1"));
+}
+
 // Split a file into sections by ATX heading, outside fenced blocks. A
 // section's key is its heading path ("Title > Section > Sub"); text before
 // the first heading is TOP. Heading text is part of its section's prose.
@@ -85,43 +127,18 @@ function splitSections(text) {
   let fence = null;
   for (const line of text.split("\n")) {
     const cur = sections[sections.length - 1];
-    if (fence) {
-      const close = line.match(/^\s*(`{3,}|~{3,})\s*$/);
-      if (close && close[1][0] === fence.marker[0] && close[1].length >= fence.marker.length) {
-        cur.fences.push(fenceToken(fence));
-        fence = null;
-      } else {
-        fence.body.push(line.slice(Math.min(fence.indent, line.length - line.trimStart().length)));
-      }
+    if (fence && closesFence(line, fence)) {
+      cur.fences.push(fenceToken(fence));
+      fence = null;
+    } else if (fence) {
+      fence.body.push(fenceLine(line, fence));
+    } else if ((fence = openFence(line))) {
       continue;
+    } else if (HEADING.test(line)) {
+      sections.push(headingSection(line.match(HEADING), stack, seen));
+    } else {
+      addProseLine(cur, line);
     }
-    const open = line.match(FENCE_OPEN);
-    // A backtick fence's info string holds no backtick: "```x``` is" is an
-    // inline span, not a fence.
-    if (open && !(open[2][0] === "`" && open[3].includes("`"))) {
-      fence = { indent: open[1].length, marker: open[2], lang: open[3].trim().split(/\s+/)[0] || "", body: [] };
-      continue;
-    }
-    const h = line.match(HEADING);
-    if (h) {
-      const level = h[1].length;
-      const title = h[2].replace(HEADING_CLOSE, "").trim();
-      while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
-      stack.push({ level, title });
-      let key = stack.map((s) => s.title).join(" > ");
-      const n = (seen.get(key) ?? 0) + 1;
-      seen.set(key, n);
-      if (n > 1) key = `${key} (${n})`;
-      const next = emptySection(key);
-      next.prose.push(title);
-      sections.push(next);
-      continue;
-    }
-    if (THEMATIC_BREAK.test(line)) continue;
-    if (LIST_ITEM.test(line)) cur["list items"]++;
-    if (TABLE_ROW.test(line) && !TABLE_SEPARATOR.test(line)) cur["table rows"]++;
-    // An ordered-list marker is counted as a list item, not as a number.
-    cur.prose.push(line.replace(ORDERED_MARKER, "$1"));
   }
   if (fence) sections[sections.length - 1].fences.push(fenceToken(fence));
   return sections;
@@ -375,20 +392,23 @@ function runGit(args) {
 
 const USAGE = "usage: removal-report.mjs <before.md> <after.md> | --base <rev> [--head <rev>]\n";
 
+// Remove `name` and its value from `args`; return the value, or undefined
+// when `name` is absent.
+function takeOption(args, name) {
+  const i = args.indexOf(name);
+  if (i < 0) return undefined;
+  const [, value] = args.splice(i, 2);
+  if (value === undefined) throw new Error(`${name} needs a value`);
+  return value;
+}
+
 // Exit 0 after a report (a removal is not a failure), 2 on a usage error,
 // 1 when git or a file read fails. Effects are injected for tests.
 export function main(argv, { git, readFile, stdout, stderr }) {
   try {
     const args = [...argv];
-    const opt = (name) => {
-      const i = args.indexOf(name);
-      if (i < 0) return undefined;
-      const [, value] = args.splice(i, 2);
-      if (value === undefined) throw new Error(`${name} needs a value`);
-      return value;
-    };
-    const base = opt("--base");
-    const head = opt("--head") ?? "HEAD";
+    const base = takeOption(args, "--base");
+    const head = takeOption(args, "--head") ?? "HEAD";
     if (base !== undefined && args.length === 0) {
       stdout(buildReport({ base, head, git }));
       return 0;
