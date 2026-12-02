@@ -136,12 +136,13 @@ reader; keep it legible to a human.
   history.
 - **A ready PR is previewed before it lands.** Where the repo has a
   preview deploy workflow that takes a dispatched ref, dispatch it on the
-  PR's branch as the bot once the PR is ready, watch the run to green,
+  PR's branch as the bot once its self-review epilogue is posted (marked
+  ready, or still under `hold` on an enrolled repo), watch the run to green,
   and give the owner the preview URL with the PR it carries. The owner
   evaluates there, then lands it or sends it back. The tier holds one
   build at a time, so name the PR on it. Never prod, and nothing for a
   documentation-only PR. The repo's `AGENT.md` names the workflow.
-- Unprompted, preview only a ready PR whose branch is up to date with
+- Unprompted, preview only a PR whose epilogue is posted and whose branch is up to date with
   the default branch and whose diff leaves the deploy machinery alone
   (workflows, Terraform, deploy scripts, Durable Object migrations): a
   dispatch runs the branch's own workflow and Terraform with the

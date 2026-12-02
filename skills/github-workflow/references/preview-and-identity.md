@@ -11,8 +11,9 @@ Contents:
 
 ## Preview the ready PR
 
-- Preview the ready PR on the preview tier before asking the owner to
-  land it (owner, 2026-11-10: there is no point landing a change they
+- Preview the PR on the preview tier once its self-review epilogue is
+  posted (marked ready, or still under `hold` on an enrolled repo) and
+  before asking the owner to land it (owner, 2026-11-10: there is no point landing a change they
   have not seen). Where the repo's preview deploy workflow takes a
   dispatched ref, dispatch it on the PR branch as the bot, watch the run
   to green, and hand the owner the preview URL, naming the PR it
