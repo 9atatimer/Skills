@@ -59,10 +59,13 @@ the script itself fails.
 ## On a pull request
 
 The `ci` job in `.github/workflows/ci.yml` runs the report on every pull
-request and writes it to the job summary. To read it, open the PR's
-Checks tab, select the `ci` job, and scroll to the summary. When the PR
-changes no instruction file, or its instruction edits remove no counted
-token, the summary has no report.
+request and writes it to the job summary and to the log of the step
+named `removal report (instruction files)`. To read it in a browser,
+open the PR's Checks tab, select the `ci` job, and scroll to the
+summary. The GitHub API does not return a job summary, so an agent
+reads the step log: `gh run view <run-id> --log --job <ci-job-id>`.
+When the PR changes no instruction file, or its instruction edits
+remove no counted token, the report is empty.
 
 The step compares the PR's merge commit with its first parent
 (`HEAD^1`), which is the base branch tip that the merge commit was built
