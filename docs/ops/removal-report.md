@@ -40,13 +40,17 @@ deleted. An added file is not reported, because it removed nothing.
 
 ## What it does not do
 
-It counts tokens. It does not judge meaning. These edits pass with no
-report:
+It counts tokens. It does not judge meaning. A reworded rule that keeps
+every counted token passes with no report, for example "Run the tests
+before you push" changed to "Run the tests after you push".
 
-- A reworded rule that keeps every counted token, for example "Run the
-  tests before you push" changed to "Run the tests after you push".
+These are reported although nothing was lost:
+
 - A rule that moved to another file. The report shows it as lost from
   the first file and does not look in the other files of the PR.
+- A fenced block inside a blockquote (a fence on lines that start
+  with `>`). The script does not parse blockquotes, so the block is
+  read as prose. No skill or persona has one today.
 
 A deliberate removal is reported like an accidental one. The report
 informs the reviewer and never fails a PR. The CI step fails only when

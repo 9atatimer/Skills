@@ -52,8 +52,13 @@ const TOP = "(top of file)";
 const RENAME_SIMILARITY = 0.5;
 
 const FENCE_OPEN = /^(\s*)(`{3,}|~{3,})(.*)$/;
-const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+// The title keeps a trailing # with no space before it ("C#"); a closing
+// sequence after a space is dropped.
+const HEADING = /^ {0,3}(#{1,6})\s+(.*)$/;
+const HEADING_CLOSE = /(?:^|\s+)#+\s*$/;
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+\S/;
+const ORDERED_MARKER = /^(\s*)\d+[.)](?=\s)/;
+const THEMATIC_BREAK = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
 const TABLE_ROW = /^\s*\|/;
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 // An opening backtick run not touching another backtick, the shortest
@@ -91,27 +96,32 @@ function splitSections(text) {
       continue;
     }
     const open = line.match(FENCE_OPEN);
-    if (open) {
+    // A backtick fence's info string holds no backtick: "```x``` is" is an
+    // inline span, not a fence.
+    if (open && !(open[2][0] === "`" && open[3].includes("`"))) {
       fence = { indent: open[1].length, marker: open[2], lang: open[3].trim().split(/\s+/)[0] || "", body: [] };
       continue;
     }
     const h = line.match(HEADING);
     if (h) {
       const level = h[1].length;
+      const title = h[2].replace(HEADING_CLOSE, "").trim();
       while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
-      stack.push({ level, title: h[2] });
+      stack.push({ level, title });
       let key = stack.map((s) => s.title).join(" > ");
       const n = (seen.get(key) ?? 0) + 1;
       seen.set(key, n);
       if (n > 1) key = `${key} (${n})`;
       const next = emptySection(key);
-      next.prose.push(h[2]);
+      next.prose.push(title);
       sections.push(next);
       continue;
     }
+    if (THEMATIC_BREAK.test(line)) continue;
     if (LIST_ITEM.test(line)) cur["list items"]++;
     if (TABLE_ROW.test(line) && !TABLE_SEPARATOR.test(line)) cur["table rows"]++;
-    cur.prose.push(line);
+    // An ordered-list marker is counted as a list item, not as a number.
+    cur.prose.push(line.replace(ORDERED_MARKER, "$1"));
   }
   if (fence) sections[sections.length - 1].fences.push(fenceToken(fence));
   return sections;
@@ -363,38 +373,44 @@ function runGit(args) {
   return execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
 }
 
-const USAGE = "usage: removal-report.mjs <before.md> <after.md> | --base <rev> [--head <rev>]";
+const USAGE = "usage: removal-report.mjs <before.md> <after.md> | --base <rev> [--head <rev>]\n";
 
-function main(argv) {
-  const args = [...argv];
-  const opt = (name) => {
-    const i = args.indexOf(name);
-    if (i < 0) return undefined;
-    const [, value] = args.splice(i, 2);
-    if (value === undefined) throw new Error(`${name} needs a value`);
-    return value;
-  };
-  const base = opt("--base");
-  const head = opt("--head") ?? "HEAD";
-  if (base !== undefined && args.length === 0) {
-    process.stdout.write(buildReport({ base, head, git: runGit }));
-    return 0;
+// Exit 0 after a report (a removal is not a failure), 2 on a usage error,
+// 1 when git or a file read fails. Effects are injected for tests.
+export function main(argv, { git, readFile, stdout, stderr }) {
+  try {
+    const args = [...argv];
+    const opt = (name) => {
+      const i = args.indexOf(name);
+      if (i < 0) return undefined;
+      const [, value] = args.splice(i, 2);
+      if (value === undefined) throw new Error(`${name} needs a value`);
+      return value;
+    };
+    const base = opt("--base");
+    const head = opt("--head") ?? "HEAD";
+    if (base !== undefined && args.length === 0) {
+      stdout(buildReport({ base, head, git }));
+      return 0;
+    }
+    if (base === undefined && args.length === 2 && !args.some((a) => a.startsWith("--"))) {
+      const [a, b] = args;
+      stdout(formatReport([{ path: b, status: "M", findings: compare(readFile(a), readFile(b)) }]));
+      return 0;
+    }
+    stderr(USAGE);
+    return 2;
+  } catch (err) {
+    stderr(`removal-report: ${err.message}\n`);
+    return 1;
   }
-  if (base === undefined && args.length === 2 && !args.some((a) => a.startsWith("--"))) {
-    const [a, b] = args;
-    const findings = compare(readFileSync(a, "utf8"), readFileSync(b, "utf8"));
-    process.stdout.write(formatReport([{ path: b, status: "M", findings }]));
-    return 0;
-  }
-  console.error(USAGE);
-  return 2;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
-    process.exit(main(process.argv.slice(2)));
-  } catch (err) {
-    console.error(`removal-report: ${err.message}`);
-    process.exit(1);
-  }
+  process.exitCode = main(process.argv.slice(2), {
+    git: runGit,
+    readFile: (p) => readFileSync(p, "utf8"),
+    stdout: (s) => process.stdout.write(s),
+    stderr: (s) => process.stderr.write(s),
+  });
 }

@@ -13,6 +13,7 @@ import {
   isInstructionFile,
   parseRawDiff,
   buildReport,
+  main,
 } from "../scripts/removal-report.mjs";
 
 // One finding per (section, kind); return the ones of a kind.
@@ -94,6 +95,13 @@ test("text inside a fence is not counted as prose, code or a list", () => {
   );
 });
 
+test("a line that starts with an inline triple-backtick span does not open a fence", () => {
+  const before = "# T\n\n```x``` is a span\n\n## Sec\n\nNever do 80% of it.\n";
+  const after = "# T\n\n```x``` is a span\n\n## Sec\n\nDo it.\n";
+  const f = compare(before, after);
+  assert.deepEqual(f.map((x) => [x.section, x.kind]), [["T > Sec", "numbers"], ["T > Sec", "negations"]]);
+});
+
 test("a lost link target is reported; a kept one with new text is not", () => {
   const before = doc("See [the PR](https://github.com/o/r/pull/1) and [x][ref].\n\n[ref]: https://x.test/ref");
   const f = compare(before, doc("See the PR."));
@@ -130,6 +138,22 @@ test("a shorter list is reported with both counts; a reworded item is not", () =
   assert.equal(f.before, 7);
   assert.equal(f.after, 6);
   assert.deepEqual(compare(doc("- one\n- two"), doc("- first\n- second")), []);
+});
+
+test("an ordered-list marker is not a number", () => {
+  assert.deepEqual(compare(doc("1. a\n2. b"), doc("- a\n- b")), []);
+});
+
+test("a thematic break is not a list item", () => {
+  assert.deepEqual(compare(doc("a\n\n* * *\n\nb"), doc("a\n\nb")), []);
+});
+
+test("a heading's own trailing # is part of its title; a closing sequence is not", () => {
+  const body = "Use the compiler with the flag on, always.\n";
+  const [f] = compare(`# T\n\n## C#\n\nNever ${body}`, `# T\n\n## C\n\n${body}`);
+  assert.equal(f.section, "T > C#");
+  assert.equal(f.now, "T > C");
+  assert.deepEqual(compare(`# T\n\n## C ##\n\nNever ${body}`, `# T\n\n## C\n\nNever ${body}`), []);
 });
 
 test("a shorter table is reported; the separator row is not counted", () => {
@@ -289,4 +313,49 @@ test("a token holding a backtick is rendered as valid inline code", () => {
     { path: "a.md", status: "M", findings: compare(doc("Use ``a ` b`` here."), doc("Use it here.")) },
   ]);
   assert.match(out, /`` a ` b ``/);
+});
+
+// The command line, with every effect injected.
+function cli(argv, { files = {}, git = () => "" } = {}) {
+  let out = "";
+  let err = "";
+  const code = main(argv, {
+    git,
+    readFile: (p) => {
+      if (!(p in files)) throw new Error(`ENOENT: ${p}`);
+      return files[p];
+    },
+    stdout: (s) => (out += s),
+    stderr: (s) => (err += s),
+  });
+  return { code, out, err };
+}
+
+test("the command line compares two files and exits 0, even when it reports a removal", () => {
+  const r = cli(["a.md", "b.md"], { files: { "a.md": doc("Never."), "b.md": doc("Ok.") } });
+  assert.equal(r.code, 0);
+  assert.match(r.out, /never/);
+});
+
+test("the command line reports a range and exits 0; an empty report prints nothing", () => {
+  const { git } = fakeGit({}, z(":100644 100644 a b M", "README.md"));
+  const r = cli(["--base", "B"], { git });
+  assert.deepEqual(r, { code: 0, out: "", err: "" });
+});
+
+test("the command line exits 1 when git or a file read fails, and says why", () => {
+  const failing = () => {
+    throw new Error("fatal: bad revision");
+  };
+  const r = cli(["--base", "nosuch"], { git: failing });
+  assert.equal(r.code, 1);
+  assert.match(r.err, /bad revision/);
+  assert.equal(cli(["a.md", "missing.md"], { files: { "a.md": "" } }).code, 1);
+  assert.equal(cli(["--base", "B", "--head"]).code, 1);
+});
+
+test("the command line exits 2 on a usage error", () => {
+  for (const argv of [[], ["one.md"], ["a", "b", "c"], ["--bogus", "x"]]) {
+    assert.equal(cli(argv).code, 2, argv.join(" "));
+  }
 });
