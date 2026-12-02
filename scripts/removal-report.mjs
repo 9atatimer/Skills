@@ -177,7 +177,7 @@ function tokenize(section) {
   };
 }
 
-export function extract(text) {
+function extract(text) {
   return splitSections(text).map(tokenize);
 }
 
