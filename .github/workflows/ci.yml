@@ -22,10 +22,15 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
+      # Depth 2 so a pull request's merge commit has its first parent, the
+      # base the removal report compares against.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -33,6 +38,14 @@ jobs:
         run: npm test
       - name: publicity guard (full tree)
         run: npm run guard
+      # What the PR's edits to instruction files removed, written to the
+      # job summary for the reviewer (Skills Issue#292;
+      # docs/ops/removal-report.md). It informs and never fails on a
+      # finding; the step fails only when the script errors. A step-level
+      # `if:` so the job, which gate needs, still runs on push.
+      - name: removal report (instruction files)
+        if: github.event_name == 'pull_request'
+        run: node scripts/removal-report.mjs --base HEAD^1 --head HEAD >> "$GITHUB_STEP_SUMMARY"
 
   # The adherence suite judges the change in its ci stage (tds-utils
   # docs/design/DESIGN.ARCH-ADHERENCE.md; Issue#601). `uses:` and `tools_ref`
