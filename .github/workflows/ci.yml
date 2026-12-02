@@ -39,13 +39,17 @@ jobs:
       - name: publicity guard (full tree)
         run: npm run guard
       # What the PR's edits to instruction files removed, written to the
-      # job summary for the reviewer (Skills Issue#292;
+      # job summary for the reviewer and to the step log, which the API
+      # returns and the summary is not (Skills Issue#292;
       # docs/ops/removal-report.md). It informs and never fails on a
-      # finding; the step fails only when the script errors. A step-level
-      # `if:` so the job, which gate needs, still runs on push.
+      # finding; the step fails only when the script errors, which
+      # pipefail carries through tee. A step-level `if:` so the job, which
+      # gate needs, still runs on push.
       - name: removal report (instruction files)
         if: github.event_name == 'pull_request'
-        run: node scripts/removal-report.mjs --base HEAD^1 --head HEAD >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          node scripts/removal-report.mjs --base HEAD^1 --head HEAD | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The adherence suite judges the change in its ci stage (tds-utils
   # docs/design/DESIGN.ARCH-ADHERENCE.md; Issue#601). `uses:` and `tools_ref`
