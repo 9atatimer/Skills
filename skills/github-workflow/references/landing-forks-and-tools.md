@@ -18,8 +18,9 @@ the personal account:
 
 - Push the branch to `origin` (the fork).
 - Open the PR against the fork's default branch as a draft, and mark it
-  ready only after the self-review epilogue is posted (the draft rule in
-  Single PR Workflow, above, holds for both stages).
+  ready only after the self-review epilogue is posted: a fork is not
+  enrolled in tedium, so the draft rule in Single PR Workflow, above,
+  applies.
 - Once it is ready, say so in the handoff: a fork carries no OCR caller,
   so summon nothing there (the gates skill, Reviewer Selection); Stage 1
   is where a human-summoned Copilot review bills the personal account. A
@@ -29,9 +30,10 @@ the personal account:
 
 Stage 2, the upstream PR, is the production PR:
 
-- Open a new PR from the same branch against the upstream default branch,
-  as a draft; mark it ready only after the self-review epilogue is posted
-  on it. The owner lands a green ready PR on sight.
+- Open a new PR from the same branch against the upstream default branch
+  as Single PR Workflow, above, says for the upstream repo: with `hold`
+  when it is enrolled in tedium, otherwise as a draft marked ready only
+  after the self-review epilogue is posted on it.
 - Land it through tedium if the repo is enrolled, otherwise the human
   reviews and merges.
 - Close the Stage 1 PR.

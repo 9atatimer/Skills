@@ -119,12 +119,17 @@ never close and reopen one.
   force-push, never reopen. "Landed" means the PR reads `MERGED`, never
   that the push succeeded: a squash or rebase gives the commits new SHAs,
   so ancestry of your own SHA proves nothing.
-- Open the PR as a draft (`gh pr create --draft`), and mark it ready
-  (`gh pr ready <NUMBER>`) only after the self-review epilogue is posted
-  on it. The owner lands a green PR that is ready for review on sight,
-  so a ready PR is a claim that the self-review is done. The agentic
-  reviewer is summoned only once the PR is ready. Never use a
-  `[WIP]` title in place of draft status.
+- On a repo enrolled in tedium (below), open the PR ready for review
+  with the `hold` label, so CI runs and the owner may approve and `/land`
+  it at once; tedium keeps that `/land` while `hold` is on. Remove `hold`
+  once `gate` is green on the head, every review finding has a
+  disposition and a resolved thread, and the self-review epilogue is
+  posted: removing it lands a `/land`ed PR. When the owner must decide
+  something, keep `hold` and say why in the PR.
+- Elsewhere, open the PR as a draft and mark it ready only after the
+  epilogue is posted: the owner lands a green ready PR on sight. Never
+  use a `[WIP]` title in place of draft status.
+- Summon the agentic reviewer once the epilogue is posted.
 - Preview the ready PR on the preview tier before asking the owner to
   land it, dispatched as the bot. Never prod; nothing for a
   documentation-only PR. Unprompted, preview only a branch up to date
@@ -132,13 +137,10 @@ never close and reopen one.
   "Preview the ready PR", before you dispatch a preview or tell the owner
   a PR is ready to land.
 - Title it as a conventional-commit summary: `feat(scope): short description`.
-- AI review: summon OCR on Demand with a `/ocr` PR comment on the ready
-  PR when the diff holds a file OCR reads. OCR skips Markdown, so a PR
-  whose every changed file is Markdown never posts `/ocr`, whether it is
-  documentation or the prose agents follow (a skill, a persona,
-  `AGENT.md`): the self-review pass is its agentic rung (a design or architecture
-  draft in phases 2 and 3 gets designomatic instead). Copilot and Codex review only when the human
-  summons them (the gates skill, Reviewer Selection). Re-summon OCR with
+- AI review: summon OCR on Demand with a `/ocr` PR comment, at the point
+  above, when the diff holds a file OCR reads; an all-Markdown PR gets the
+  self-review pass instead, and Copilot and Codex review only when the
+  human summons them (the gates skill, Reviewer Selection). Re-summon OCR with
   a fresh `/ocr` only after a push that carries a load-bearing fix. A
   hygiene-only push is answered with its SHA on the thread and no
   re-summon. Address feedback, push, re-summon when earned, wait, within
