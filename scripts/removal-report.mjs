@@ -266,6 +266,11 @@ export function compare(before, after) {
 }
 
 const DISPLAY_MAX = 100;
+// Every control character but the newline, and the Unicode line breaks.
+// The report reaches the CI step log, where a line starting "::" is a
+// workflow command; a character a viewer may break a line on, taken from a
+// PR's file, could start one (Skills Issue#301).
+const UNSAFE = /[\u0000-\u0009\u000b-\u001f\u007f\u0085\u2028\u2029]/g;
 const ELSEWHERE_MAX = 2;
 
 // One token as inline code: a fence one backtick longer than any run
@@ -330,7 +335,7 @@ export function formatReport(entries) {
       }
     }
   }
-  return out.length ? `${[...PREAMBLE, ...out].join("\n")}\n` : "";
+  return out.length ? `${[...PREAMBLE, ...out].join("\n").replace(UNSAFE, " ")}\n` : "";
 }
 
 // Skills (and their reference files), personas, and AGENT/CLAUDE files at

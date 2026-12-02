@@ -359,3 +359,19 @@ test("the command line exits 2 on a usage error", () => {
     assert.equal(cli(argv).code, 2, argv.join(" "));
   }
 });
+
+// Issue#301: the report reaches the CI step log, where a line that starts
+// with "::" is a workflow command. A control character from a PR file must
+// not reach the output, so no forged line can start there.
+test("the report prints no control character from a token or a path", () => {
+  const evil = "x\r::warning::injected\u0085::error::a\u2028::debug::b\u0007";
+  const before = `# T\n\n## S\n\n\`\`\`\n${evil}\n\`\`\`\n\nNever.\n`;
+  const after = `# T\n\n## S\n\n\`\`\`\n${evil}y\n\`\`\`\n`;
+  const out = formatReport([
+    { path: `skills/a\r::error::p.md`, oldPath: `skills/b\r.md`, status: "R", findings: compare(before, after) },
+    { path: `agents/c\r::warning::d.md`, status: "D", findings: [] },
+  ]);
+  assert.match(out, /injected/);
+  assert.doesNotMatch(out, /[\u0000-\u0009\u000b-\u001f\u007f\u0085\u2028\u2029]/);
+  for (const line of out.split("\n")) assert.ok(!line.startsWith("::"), line);
+});

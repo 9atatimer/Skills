@@ -64,6 +64,9 @@ named `removal report (instruction files)`. To read it in a browser,
 open the PR's Checks tab, select the `ci` job, and scroll to the
 summary. The GitHub API does not return a job summary, so an agent
 reads the step log: `gh run view <run-id> --log --job <ci-job-id>`.
+Both IDs are in the `ci` job's URL that `gh pr checks <pr>` prints,
+`.../actions/runs/<run-id>/job/<ci-job-id>`, and the report's lines are
+the ones prefixed `removal report (instruction files)`.
 When the PR changes no instruction file, or its instruction edits
 remove no counted token, the report is empty.
 
