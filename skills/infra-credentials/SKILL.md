@@ -49,11 +49,11 @@ description: "Provisioning and governing the credentials infrastructure needs: t
   own service accounts; a nonprod SA has no grant on the prod vault.
   The consumer varies only the vault reference, so which tier's
   credential you get is decided by which vault you read.
-- Vaults, service accounts and grants are made by a human in the
-  1Password UI or `op` CLI. Terraform cannot create them, and `op`
-  cannot edit an SA's grants after creation: a wrong grant means a new
-  SA, so name the vault and the `read_items` scope on the create line
-  and nothing more.
+- Vaults, service accounts and grants are made by a human. Terraform
+  cannot create them, and an SA's vaults and grants cannot change after
+  creation: a wrong grant or a new vault means a new SA, minted from its
+  amended spec, and a holder that reads the token only at start is
+  restarted. Make every new vault first, so one mint covers them.
 - **Create a service account only from a declared spec**, through the
   infra repo's checking tool, never a hand-built `op service-account
   create`. The spec's vaults, grants and holders are reviewed as code;
@@ -135,7 +135,8 @@ description: "Provisioning and governing the credentials infrastructure needs: t
   GitHub releases an Environment secret only to a run whose ref matches
   the Environment's deployment-branch rule. With no rule, a pushed branch
   that edits the deploy workflow and dispatches itself receives the
-  token. So a production-tier Environment allows `main` only, declared
+  token. So a production-tier Environment, and any Environment whose
+  token reaches production, allows `main` only, declared
   as code in the infra repo, never clicked. Required reviewers and wait
   timers are not available on a private repository below GitHub
   Enterprise: the API answers 422 ("ensure the billing plan supports the

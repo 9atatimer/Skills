@@ -1,6 +1,6 @@
 ---
 name: iac
-description: "Infrastructure as Code across the fleet: where Terraform lives (the private ops repo versus an app repo), root-module layout with the tier as a directory, the ownership split between Terraform and deploy pipelines, the authority model (laptop-only credential minting, scoped tokens for routine applies, agents plan and never apply), state homes and the secrets they hold, op:// reference discipline, version pins, the README every module carries, and plan/apply/verify discipline. Load when a task creates, changes, plans, or diagnoses Terraform or any other declared infrastructure. Skip for the deploy workflow itself (release) and for Cloudflare product specifics (cloudflare-hosting)."
+description: "Infrastructure as Code across the fleet: where Terraform lives (the private ops repo versus an app repo), root-module layout with the tier as a directory, the ownership split between Terraform and deploy pipelines, the authority model (credential minting under the root credential, scoped tokens for routine applies, the plan/apply server, agents plan and never apply from a shell), state homes and the secrets they hold, op:// reference discipline, version pins, the README every module carries, and plan/apply/verify discipline. Load when a task creates, changes, plans, or diagnoses Terraform or any other declared infrastructure. Skip for the deploy workflow itself (release) and for Cloudflare product specifics (cloudflare-hosting)."
 ---
 
 # Infrastructure as Code
