@@ -59,10 +59,11 @@ This file stays over 15 KB on purpose: the laws and the phase table apply to eve
 4. **Implementation ends with the retrospective, not with green tests.**
    Cut drift issues, append any Key Decision the owner ruled, reconcile
    the as-built, record lessons learned at their layer (law 15), and file
-   what you discovered, when it will be of value to future sessions.
-   Weigh each against the cost to every future reader: a change to a task
-   always matters to the session that reads it, and a line in `AGENT.md`
-   must pay off the cost of every session that loads it;
+   discovered work someone will do. Record a lesson or a note when it will
+   be of value to future sessions, weighed against the cost to every
+   future reader: a change to a task always matters to the session that
+   reads it, and a line in `AGENT.md` must pay off the cost of every
+   session that loads it;
    the retrospective's landing records the implementation. A passing suite and a clean bot review say
    nothing about whether you built what was designed. -> the retrospective
    skill

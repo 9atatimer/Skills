@@ -53,7 +53,7 @@ architecture skill
 
 - **RED -> GREEN -> COMMIT** -- Never implement without a failing test first
 - **Small Steps** -- Each step = ONE test passing = ONE commit (not 7 features)
-- **Durable Plans** -- The task file holds the plan and why, so another session can pick it up
+- **Durable plans** -- The task file holds the plan and why, so another session can pick it up
 
 **Why this matters:**
 
@@ -193,23 +193,12 @@ Commit: feat(auth): implement all validation
 
 ### What a Task File Holds
 
-Task files are written by LLMs for LLMs. A plan made in a session is lost
-when the session ends; the task file makes it durable, so another
-session can pick the work up after this one is terminated, compacted or
-migrated. Only a session working that task reads it, so give it enough
-starting context to begin at once:
-
-- **The plan**: what to build, in what order, and how it will be tested.
-- **The why and how that came out of planning**, and the history that
-  led to the task. A load-bearing why or how that came from somewhere
-  else belongs in the design, architecture or as-built record; the task
-  links to it.
-- **Never the current state**: what it waits on, how far it got. That is
-  fluid, and git, the tests and the `tasks/done/` move already show it.
-  `blocked_by` names only tasks this one must follow.
-
-When the plan changes, update the task file in the same commit: a change
-to a task is always relevant to the session that reads it. A lesson that
+A task file makes the plan durable, so another session can pick the
+work up after this one is terminated, compacted or migrated. It holds
+the plan, the why and how that came out of planning, and the history
+that led to the task, never its current state; the todo-plan skill, "A
+bug's body is evidence; a task's body is intent", has the rule. When the
+plan changes, update the task file in the same commit. A lesson that
 avoids a repeated mistake goes to its own layer, not the task (the sdlc
 skill, law 15).
 
@@ -442,7 +431,7 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 - **Tests FIRST** -- Write failing test before any implementation
 - **One test, one commit** -- Each passing test = checkpoint
 - **Small phases** -- 2-5 commits max per phase
-- **Durable plan** -- The task file holds the plan and why, never the current state
+- **Durable plans** -- The task file holds the plan and why, never the current state
 - **Amnesia protocol** -- Explicit recovery instructions
 - **Clear acceptance** -- Acceptance = tests passing, not vibes
 

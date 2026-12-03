@@ -45,10 +45,8 @@ Contents:
 **Commit Strategy:**
 
 - After EACH test goes from RED -> GREEN
-- When the plan changes, with the task file updated
+- When the plan changes, together with the task file
 - After completing acceptance criteria
-
-**Task files:** the plan, why, and how it got here; never the current state.
 
 ---
 

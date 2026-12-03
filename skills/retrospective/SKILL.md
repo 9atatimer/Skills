@@ -26,12 +26,13 @@ faster. Everything written down costs every later session that reads
 it, for as long as it stays, and a note that goes stale misleads each of
 them until someone removes it. Write a thing down only when it is
 obscure, costly to relearn, or needed for correctness: a lesson with its
-mechanism, an owner's ruling, drift the code does not show. Status goes
+mechanism, an owner's ruling, drift the code does not show, a discovered
+issue someone will work, a change to a task's plan. Status goes
 stale before it is read, so never write into the repo that something
 waits on the owner, restate an open issue, or summarize what shipped.
 When a task or a plan entry is wrong, fix it; do not add a note beside
-it. A retrospective that writes anything else has failed. When nothing
-passes that bar and no tracking issue closes, open no PR.
+it. A retrospective that adds busywork has failed. When nothing
+meets that bar and no tracking issue closes, open no PR.
 
 A retrospective is about lessons, not history: not how the sausage was
 made, but how not to make a bad batch and what made a better one. Each
@@ -43,10 +44,10 @@ kind of thing it writes has one home:
 - **Tasks** carry short- and medium-term planning from session to
   session (the todo-plan skill).
 - **A done task** may say how the work was made, when it turned out to
-  be a bad batch. It is almost never read, so it costs later sessions
-  nothing; spend little time or tokens on it.
+  be a bad batch. It is rarely read, so it is cheap; spend little time
+  or tokens on it.
 
-Commit what passes first, before any drift work, so a session that ends
+Commit what meets that bar first, before any drift work, so a session that ends
 mid-retrospective has already kept it. Do the work yourself; a sub-agent
 has to rebuild the context you already hold.
 
@@ -110,8 +111,8 @@ Every other section is frozen until a human amends it. -> the design skill
 
 ### Record lessons learned
 
-Record a lesson only when it passes the bar above: what surprised you,
-what bit you, what the next agent must not repeat. Put it **at the
+Record a lesson only when it meets that bar: what surprised you or bit
+you, with its mechanism, so the next agent does not repeat it. Put it **at the
 narrowest layer whose readers need it** (the sdlc skill, law 15). A lesson
 that is already settled goes straight to its durable layer: a code
 comment for a file-local implementation trap, `docs/arch/` for a component constraint -- only if the component

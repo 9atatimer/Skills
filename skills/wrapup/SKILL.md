@@ -79,8 +79,10 @@ is the backstop that keeps the list from accumulating.
 ## The laws
 
 **1. Record only what is wasteful to forget.** Every line written is
-read by every later session until someone removes it. The test for each
-candidate: is it obscure, costly to relearn, or needed for correctness?
+read by every later session until someone removes it. A change to a
+task always matters to the session that reads it. For anything else,
+the test is: is it obscure, costly to relearn, or needed for
+correctness?
 If yes, record it in its home above. If no, drop it. An empty sweep is
 a *success* outcome -- say "nothing worth recording" and stop. Never
 pad `TODO_PLAN.md`, a design doc, or the as-built to prove the session

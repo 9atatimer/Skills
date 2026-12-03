@@ -314,10 +314,10 @@ Read `references/migrating-a-mono-file.md`, "Migrating a mono-file", for the pro
 Move the file into `tasks/done/`. Do not edit it to say "done" -- the
 directory is the state.
 
-A done task is the one place to say how the work was actually made,
-when that went wrong: a bad batch is worth a few lines for whoever digs
-it up. It is almost never read, so it costs later sessions nothing, but
-spend little time or tokens on it.
+A done task may say how the work was actually made, when that went
+wrong: a bad batch is worth a few lines for whoever digs it up. It is
+rarely read, so it is cheap; spend little time or tokens on it. Pruning
+it at the retrospective leaves it in git history.
 
 **`tasks/done/` holds the current cycle only.** At each retrospective,
 delete every entry whose work has shipped and whose lessons have
