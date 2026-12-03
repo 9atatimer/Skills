@@ -64,8 +64,8 @@ If you lose context mid-session:
 
 - **Check last commit:** `git log -1 --oneline`
 - **Read commit message:** Tells you what test passed
-- **Check `TODO_PLAN.md`'s Now list**, then open that task file: find
-   where you were, see what is next
+- **Check `TODO_PLAN.md`'s Now list**, then open that task file: read
+   the plan; git and the tests say where you are
 - **Run tests:** `[test command]` -- what's still RED?
 - **Read the task file:** the plan, and why
 - **Continue from next RED test**

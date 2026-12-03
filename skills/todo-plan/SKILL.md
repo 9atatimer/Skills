@@ -116,7 +116,8 @@ current state -- what it waits on, how far it got -- because that is
 fluid; `blocked_by` names only the tasks it must follow. When the plan
 changes, change the task: that edit always matters to its reader.
 
-An Issue is different: a known problem and its possible solutions.
+An Issue is a known problem and its possible solutions. A task that
+mirrors one (`issue:`) is the plan for solving it.
 
 ---
 
