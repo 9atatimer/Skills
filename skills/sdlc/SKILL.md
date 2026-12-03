@@ -216,7 +216,7 @@ one-pass the tests. Do not.
 
 | Phase | Artifact | Exit gate | Load |
 |---|---|---|---|
-| 1 Concept | `docs/concepts/<idea>/` -- statement of work + user stories, and any prior art | a human funds it | the concept skill |
+| 1 Concept | `docs/concepts/<idea>/` -- statement of work, stories, prior art | a human funds it | the concept skill |
 | 2 Design | `docs/design/DESIGN.<name>.md` | a human merges it (merged is the approval) | the design skill; run the panel before the PR -> the designomatic skill |
 | 3 Architecture | `docs/design/ARCHITECTURE.<name>.md` -- seams, module map, use-case surface, bounds placed, operability | a human merges it (merged is the approval) | the architecture skill; run the seam-review panel before the PR -> the designomatic skill |
 | 3b Planning | `tasks/`, ordered in `TODO_PLAN.md` | a phased, test-first route | the planning skill |
