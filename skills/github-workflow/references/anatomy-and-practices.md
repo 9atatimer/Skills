@@ -91,7 +91,15 @@ the "today" line of ten of them false. Before handing a batch off,
 fetch the default branch again and re-check the claims that its new
 commits touched.
 
-When you pick an issue up, re-derive the fix from the current design. The
+Before you file an issue, search the repo's issues, open and closed, for
+the symptom (`gh issue list --state all --search '<words from the
+symptom>'`). When an open or closed issue describes the same symptom,
+comment on it instead of filing another: parallel sessions can file one
+defect twice and fix it twice.
+
+When you pick an issue up, or resume work on one you set aside, fetch
+the default branch and search its merged PRs for the same symptom before
+you commit. Then re-derive the fix from the current design. The
 issue proves what is broken; it does not say what to build, even when a
 comment on it sounds authoritative and even when you wrote that comment.
 
