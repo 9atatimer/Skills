@@ -249,9 +249,10 @@ task could hold.
 
 ## Blockers
 
-What is blocking progress that is not itself a task -- an external
-dependency, a decision waiting on a human. With a date and the unblock
-action.
+An external dependency blocking progress that is not itself a task: a
+vendor, another repo, a service outside the team's control. With a date
+and the unblock action. A decision waiting on the owner is not a
+blocker; it lives on its issue, which the owner already reads.
 
 ## Lessons Learned
 

@@ -28,6 +28,12 @@ is still open and why. Commit those first, before any drift work, so a
 session that ends mid-retrospective has already kept them. Do the work
 yourself; a sub-agent has to rebuild the context you already hold.
 
+Record nothing those sources already hold. A note that a decision waits
+on the owner, a plan line that restates an open issue, or a summary of
+what shipped is busywork: it costs the owner a review and tells the next
+session nothing. A retrospective that adds busywork has failed. When
+nothing is left to record, record nothing and open no PR.
+
 This phase used to live inside the design skill, where the freeze rule
 told implementers not to be. That is why it was skipped: the one checklist
 that closes the loop was hidden behind the rule that kept you out of it.
@@ -195,8 +201,9 @@ missing, not that agents keep being careless. Propose the change.
 
 The loop is closed when: every divergence the work knows of is filed, any owner's ruling is
 a Key Decisions row citing its issue, every lesson sits at its layer
-(unsettled ones in `TODO_PLAN.md` alongside the open drift), and the PR is
-open for a human to land.
+(unsettled ones in `TODO_PLAN.md` alongside the open drift), nothing
+added restates what an issue, a record or git already holds, and the PR,
+if there is anything to record, is open for a human to land.
 
 Shipping code is not the same as shipping what was designed.
 
