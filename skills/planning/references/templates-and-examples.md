@@ -45,15 +45,9 @@ Contents:
 **Commit Strategy:**
 
 - After EACH test goes from RED -> GREEN
-- Before and after learning checkpoint updates
 - After completing acceptance criteria
 
-**Learning Checkpoints:**
-
-- Every 2-3 commits OR 30 minutes of work
-- Explicit steps to update this TODO with discoveries
-- Notes on what worked well / what to improve
-- Patterns to reuse in future phases
+**Notes:** only what is obscure, costly to relearn, or needed for correctness, at its layer, in the commit that found it.
 
 ---
 
@@ -72,7 +66,6 @@ If you lose context mid-session:
 - **Check `TODO_PLAN.md`'s Now list**, then open that task file: find
    where you were, see what is next
 - **Run tests:** `[test command]` -- what's still RED?
-- **Read last learning checkpoint:** Context of decisions made
 - **Continue from next RED test**
 
 **Example:**
@@ -134,37 +127,6 @@ test(feature): add foo validation test (RED)
 
 ---
 
-### Step [N.4]: Learning Checkpoint - [Phase Name]
-
-- [ ] Update this TODO with findings from steps N.1-N.3
-
-**Notes:**
-```
-[PHASE N LEARNINGS - Fill after N.1-N.3]
-
-What worked well:
--
-
-What was harder than expected:
--
-
-Discoveries/surprises:
--
-
-Patterns to reuse:
--
-
-Technical decisions made:
--
-
-Next time I would:
--
-```
-
-**Commit Point:** `docs(feature): update TODO_PLAN with [phase] learnings`
-
----
-
 ## Definition of Done 
 
 ### Feature Complete When:
@@ -184,7 +146,6 @@ Next time I would:
 
 **Documentation:**
 
-- [ ] All learning checkpoints filled in
 - [ ] Architecture doc updated (if design changed)
 - [ ] README updated (if user-facing)
 
@@ -194,23 +155,6 @@ Next time I would:
 - [ ] Type checker passes (if applicable)
 - [ ] No TODO/FIXME comments in code
 - [ ] Code review complete (if required)
-
----
-
-## Progress Tracking
-
-**Current Phase:** [Phase number and name]
-**Current Step:** [Step number and name]
-**Overall Progress:** [X%]
-
-**Phase Completion:**
-
-- [ ] Phase 0: [Name] (0/N steps)
-- [ ] Phase 1: [Name] (0/N steps)
-- [...]
-
-**Last Commit:** `[git log -1 --oneline]`
-**Last Test:** `[test name]` - [RED/GREEN]
 
 ---
 
@@ -332,32 +276,6 @@ Copy this for each phase:
 
 ---
 
-### Step [N.4]: Learning Checkpoint
-
-- [ ] Update TODO_PLAN with findings
-
-**Notes:**
-```
-[LEARNINGS]
-
-What worked:
--
-
-Challenges:
--
-
-Decisions:
--
-
-Next time:
--
-```
-
-**Commit Point:** `docs([scope]): update TODO with [phase] learnings`
-```
-
----
-
 ## Examples
 
 ### Good Phase (Small, Test-First)
@@ -406,20 +324,6 @@ Next time:
 
 **Commit:** `feat(auth): validate password has number (GREEN)`
 
----
-
-### Step 3.4: Checkpoint
-
-- [ ] Update TODO with learnings
-
-**Notes:**
-```
-What worked: regex patterns from stdlib
-Challenges: none
-Decisions: Used re.search instead of parsing
-```
-
-**Commit:** `docs(auth): update TODO with validation learnings`
 ```
 
 ### Bad Phase (Large, Implementation-First)

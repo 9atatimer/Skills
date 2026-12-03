@@ -237,9 +237,10 @@ test command. A short table of key reference documents.
 
 ## Where Things Stand
 
-Orientation for a cold-start agent, in prose: what exists, what works,
-what the shape of the thing is. Narrative, not a log -- git history and
-`tasks/done/` hold the record of what happened.
+Orientation for a cold-start agent, in prose: only what it cannot work
+out from the code, the records and the tasks. Keep it true; delete a line
+that is no longer, rather than adding a correction. Not a log or a
+status report -- git history and `tasks/done/` hold what happened.
 
 ## Now
 

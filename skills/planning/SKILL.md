@@ -47,20 +47,20 @@ architecture skill
 
 ---
 
-## Core Philosophy: Test-First, Commit Often, Document Always
+## Core Philosophy: Test-First, Commit Often, Write Down Little
 
 **The Pillars of Amnesia-Resistant Planning:**
 
 - **RED -> GREEN -> COMMIT** -- Never implement without a failing test first
 - **Small Steps** -- Each step = ONE test passing = ONE commit (not 7 features)
-- **Learning Checkpoints** -- Force documentation of discoveries every 2-3 commits
+- **Write down little** -- A note only when it is obscure, costly to relearn, or needed for correctness (the retrospective skill)
 
 **Why this matters:**
 
 - Compact amnesia can strike mid-phase
 - Last commit message = breadcrumb trail back to context
 - Failing tests = clear "what's next" signal
-- Learning notes = preserved decision context
+- Every note is read by every later session until someone removes it, and a stale one misleads them all
 
 ---
 
@@ -166,7 +166,6 @@ test(auth): add password validation test (RED)
 feat(auth): implement password validation (GREEN)
 test(auth): add email format test (RED)
 feat(auth): implement email validation (GREEN)
-docs(auth): update TODO with validation learnings
 ```
 
 ### One Test = One Commit
@@ -192,28 +191,15 @@ Commit: feat(auth): implement all validation
   -> Commit: feat(auth): add email format validation (GREEN)
 ```
 
-### Learning Checkpoints Every 2-3 Commits
+### Write Down Only What Passes the Bar
 
-**Trigger checkpoint when:**
-
-- 2-3 tests have passed (2-3 commits)
-- 30+ minutes elapsed
-- You make a significant discovery
-- You change approach
-
-**What to capture:**
-
-- **What worked:** "Using pytest fixtures simplified test setup"
-- **What was hard:** "Mock data generation was tedious"
-- **Discoveries:** "Found existing helper in utils.py"
-- **Decisions:** "Chose regex over parser for simplicity"
-- **Next time:** "Start with property-based tests earlier"
-
-**Why:**
-
-- Preserves context across sessions
-- Prevents re-learning same lessons
-- Shows progress even if amnesia hits
+Keep no checkpoint on a cadence. When a step teaches something obscure,
+costly to relearn, or needed for correctness, write it down in the
+commit that found it, at the layer the sdlc skill (law 15) names: a code
+comment, the repo's `AGENT.md`, or an unsettled lesson in
+`TODO_PLAN.md`. The commit message carries everything else, and the rest
+dies with the session. A note that records progress is busywork: git
+history already shows it, and the note goes stale.
 
 ### Explicit Amnesia Recovery Protocol
 
@@ -229,7 +215,6 @@ If you lose context mid-session:
 - **Check `TODO_PLAN.md`'s Now list**, then open that task file: find
    where you were, see what is next
 - **Run tests:** `[test command]` -- what's still RED?
-- **Read last learning checkpoint:** Context of decisions made
 - **Continue from next RED test**
 ```
 
@@ -327,12 +312,6 @@ feat(github): implement comment classifier (GREEN)
 feat(workspace): implement lock acquisition (GREEN)
 ```
 
-**Learning checkpoints:**
-```
-docs(auth): update TODO_PLAN with validation learnings
-docs(github): update TODO with polling strategy decisions
-```
-
 **Why this format:**
 
 - `(RED)` = "I wrote a failing test, didn't implement yet"
@@ -345,7 +324,7 @@ docs(github): update TODO with polling strategy decisions
 ## Phase Structure Template
 
 Each phase states its goal in one sentence, then test-first steps,
-each with acceptance criteria, and a learning checkpoint.
+each with acceptance criteria.
 
 Read `references/templates-and-examples.md`, "Phase Structure Template", for the template to copy for each phase.
 
@@ -361,7 +340,6 @@ Use this checklist before creating TODO_PLAN:
 - [ ] The task that writes the component's first test also names the CI job, or the existing job's scope, that runs it under `gate` (the gates skill), and lands it before that task's first GREEN commit; otherwise `gate` stays green while nothing runs the tests, until a later integration task adds the job (tds-utils PR#608)
 - [ ] Estimate: 1 behavior = 1 test = 1 commit
 - [ ] Group behaviors into phases (2-5 commits per phase)
-- [ ] Add learning checkpoints every 2-3 commits
 - [ ] Write amnesia recovery protocol
 - [ ] Include test philosophy section
 - [ ] Define acceptance criteria as passing tests
@@ -386,12 +364,6 @@ Use this checklist before creating TODO_PLAN:
 - [WARN] 6-8 steps per phase (acceptable)
 - [NO] 10+ steps per phase (too large, split it)
 
-**Learning checkpoints:**
-
-- [OK] Every 2-3 commits (ideal)
-- [WARN] Every phase (minimum)
-- [NO] Only at end (insufficient)
-
 **Recovery time:**
 
 - [OK] Can resume in <5 min from last commit (ideal)
@@ -412,10 +384,10 @@ Use this checklist before creating TODO_PLAN:
 **Problem:** Commit granularity too coarse, amnesia recovery hard
 **Solution:** Commit every test that passes, no matter how small
 
-### "I'll document at the end"
+### "I'll write down what I learn as I go"
 
-**Problem:** Context lost, learning notes incomplete
-**Solution:** Learning checkpoints are mandatory steps
+**Problem:** Notes that restate the commits go stale, and every later session reads them
+**Solution:** Write down only what is obscure, costly to relearn, or needed for correctness, at its layer, in the commit that found it
 
 ### "Acceptance criteria are obvious"
 
@@ -451,11 +423,11 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 - **Tests FIRST** -- Write failing test before any implementation
 - **One test, one commit** -- Each passing test = checkpoint
 - **Small phases** -- 2-5 commits max per phase
-- **Learning checkpoints** -- Document every 2-3 commits
+- **Write down little** -- Only what is obscure, costly to relearn, or needed for correctness
 - **Amnesia protocol** -- Explicit recovery instructions
 - **Clear acceptance** -- Acceptance = tests passing, not vibes
 
-**Remember:** You're writing for a future version of yourself with zero memory. Make it impossible to get lost.
+**Remember:** You're writing for a future version of yourself with zero memory. Make it impossible to get lost with tests and commits, not notes.
 
 ---
 
@@ -469,10 +441,8 @@ Before publishing TODO_PLAN, verify:
 - [ ] Each phase has 2-5 steps maximum
 - [ ] Each step = 1-2 commits (not 7)
 - [ ] All steps have explicit commit messages pre-written
-- [ ] Learning checkpoints every 2-3 commits
 - [ ] Acceptance criteria = specific tests passing
 - [ ] Definition of Done section present
-- [ ] Progress tracking section present
 - [ ] Language-specific test commands included
 
 **If any checkbox is unchecked, revise the plan before starting work.**

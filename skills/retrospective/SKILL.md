@@ -97,10 +97,10 @@ Every other section is frozen until a human amends it. -> the design skill
 
 ### Record lessons learned
 
-Record what surprised you, what bit you, what the next agent must not
-repeat -- **at the narrowest layer whose readers need it** (the sdlc
-skill, law 15). A lesson that is already settled goes straight to its
-durable layer: a code comment for a file-local implementation trap,
+Record a lesson only when it passes the bar above: what surprised you,
+what bit you, what the next agent must not repeat. Put it **at the
+narrowest layer whose readers need it** (the sdlc skill, law 15). A lesson
+that is already settled goes straight to its durable layer: a code comment for a file-local implementation trap,
 `docs/arch/` for a component constraint -- only if the component
 actually shipped (the folder law: the as-built holds deployed facts
 only; until it ships, the lesson waits in `TODO_PLAN.md`) -- the repo's
