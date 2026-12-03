@@ -8,7 +8,7 @@ description: "Phase 8 of the SDLC, and the only thing that closes the loop: walk
 > **Purpose:** find out whether you built what was designed, and turn what
 > you learned into something the next agent will actually read.
 > **Runs:** after Release (and 7a): on the session's PR while it is open,
-> else in **one follow-up PR**.
+> else in **one follow-up PR** if there is anything worth recording.
 > -> the github-workflow skill, One open PR per repo per session
 
 **A green test suite and a clean bot review say nothing about whether you
@@ -21,12 +21,35 @@ walk for drift and no Key Decisions to append. Do
 the lessons and discovered-issues sections, confirm `docs/ops/<tool>.md`
 matches what shipped, and stop.
 
-The retrospective exists to save the next session's tokens. Record what
-that session cannot derive from the code, the git history, the issues
-and the records: what this session learned, what the owner ruled, what
-is still open and why. Commit those first, before any drift work, so a
-session that ends mid-retrospective has already kept them. Do the work
-yourself; a sub-agent has to rebuild the context you already hold.
+The retrospective exists so the next session writes better code,
+faster. Everything written down costs every later session that reads
+it, for as long as it stays, and a note that goes stale misleads each of
+them until someone removes it. Write a thing down only when it is
+obscure, costly to relearn, or needed for correctness: a lesson with its
+mechanism, an owner's ruling, drift the code does not show, a discovered
+issue someone will work, a change to a task's plan. Status goes
+stale before it is read, so never write into the repo that something
+waits on the owner, restate an open issue, or summarize what shipped.
+When a task or a plan entry is wrong, fix it; do not add a note beside
+it. A retrospective that adds busywork has failed. When nothing
+meets that bar and no tracking issue closes, open no PR.
+
+A retrospective is about lessons, not history: not how the sausage was
+made, but how not to make a bad batch and what made a better one. Each
+kind of thing it writes has one home:
+
+- **Lessons learned** keep a mistake from being repeated.
+- **Key Decisions** record the justification for choosing one path over
+  another.
+- **Tasks** carry short- and medium-term planning from session to
+  session (the todo-plan skill).
+- **A done task** may say how the work was made, when it turned out to
+  be a bad batch. It is rarely read, so it is cheap; spend little time
+  or tokens on it.
+
+Commit what meets that bar first, before any drift work, so a session that ends
+mid-retrospective has already kept it. Do the work yourself; a sub-agent
+has to rebuild the context you already hold.
 
 This phase used to live inside the design skill, where the freeze rule
 told implementers not to be. That is why it was skipped: the one checklist
@@ -88,11 +111,11 @@ Every other section is frozen until a human amends it. -> the design skill
 
 ### Record lessons learned
 
-Record what surprised you, what bit you, what the next agent must not
-repeat -- **at the narrowest layer whose readers need it** (the sdlc
-skill, law 15). A lesson that is already settled goes straight to its
-durable layer: a code comment for a file-local implementation trap,
-`docs/arch/` for a component constraint -- only if the component
+Record a lesson only when it meets that bar: what surprised you or bit
+you, with its mechanism, so the next agent does not repeat it. Put it **at the
+narrowest layer whose readers need it** (the sdlc skill, law 15). A lesson
+that is already settled goes straight to its durable layer: a code
+comment for a file-local implementation trap, `docs/arch/` for a component constraint -- only if the component
 actually shipped (the folder law: the as-built holds deployed facts
 only; until it ships, the lesson waits in `TODO_PLAN.md`) -- the repo's
 `AGENT.md` for something every session in the repo must know first, a
@@ -125,8 +148,9 @@ lesson that only records confusion.
 ### Record discovered issues
 
 Anything you found that is *not* drift: pre-existing bugs, deferred work
-the doc names as future, follow-ups you chose not to do. File them. Do not
-leave them in a PR description, where they die when the PR merges.
+the doc names as future, follow-ups you chose not to do. File each one
+worth doing; a follow-up nobody will do is noise. Do not leave them in a
+PR description, where they die when the PR merges.
 
 ### Turn change failures into checks
 
@@ -195,8 +219,9 @@ missing, not that agents keep being careless. Propose the change.
 
 The loop is closed when: every divergence the work knows of is filed, any owner's ruling is
 a Key Decisions row citing its issue, every lesson sits at its layer
-(unsettled ones in `TODO_PLAN.md` alongside the open drift), and the PR is
-open for a human to land.
+(unsettled ones in `TODO_PLAN.md` alongside the open drift), everything
+written passes the bar above, and the PR, if anything passed it, is open
+for a human to land.
 
 Shipping code is not the same as shipping what was designed.
 

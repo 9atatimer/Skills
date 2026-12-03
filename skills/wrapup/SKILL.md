@@ -54,7 +54,7 @@ archived and re-read by nobody.
 
 | What the session produced | Durable home |
 |---|---|
-| Progress, evidence, or a decision on an existing issue #N | A comment on issue #N |
+| Evidence or a decision on an existing issue #N | A comment on issue #N |
 | A defect or opportunity discovered | A new issue -- defect in the body, solution thinking in a comment (issue anatomy, the github-workflow skill) |
 | Task state changed: done, blocked, descoped | the task file: move to `tasks/done/`, set `blocked_by`, or delete it. External blockers go in `TODO_PLAN.md` Blockers |
 | The order of what to do next changed | `TODO_PLAN.md` "Now" |
@@ -78,8 +78,11 @@ is the backstop that keeps the list from accumulating.
 
 ## The laws
 
-**1. Record only what is wasteful to forget.** The test for each
-candidate: would a future session burn real time rediscovering this?
+**1. Record only what is wasteful to forget.** Every line written is
+read by every later session until someone removes it. A change to a
+task always matters to the session that reads it. For anything else,
+the test is: is it obscure, costly to relearn, or needed for
+correctness?
 If yes, record it in its home above. If no, drop it. An empty sweep is
 a *success* outcome -- say "nothing worth recording" and stop. Never
 pad `TODO_PLAN.md`, a design doc, or the as-built to prove the session

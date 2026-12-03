@@ -59,7 +59,7 @@ This file stays over 15 KB on purpose: the laws and the phase table apply to eve
 4. **Implementation ends with the retrospective, not with green tests.**
    Cut drift issues, append any Key Decision the owner ruled, reconcile
    the as-built, record lessons learned at their layer (law 15), and file
-   what you discovered;
+   discovered work worth doing; weigh each note against its readers;
    the retrospective's landing records the implementation. A passing suite and a clean bot review say
    nothing about whether you built what was designed. -> the retrospective
    skill

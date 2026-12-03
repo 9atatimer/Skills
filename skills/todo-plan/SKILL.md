@@ -104,6 +104,21 @@ A task's body is the opposite -- it is intent, and it goes stale the
 moment the design moves. Check it against `implements:` before you trust
 it.
 
+A task is short- to medium-term planning, written by an LLM for the LLM
+that picks it up: a session's own plan dies when the session ends, and
+the task file carries it across a termination, a compaction or a hand-off.
+Only the session working the task reads it, so give it enough starting
+context to begin at once: the plan, the why and how that came out of
+planning, and the history that led to the task. A load-bearing why or how
+that came from anywhere else belongs in the design, architecture or
+as-built record, and the task links to it. A task never records its
+current state -- what it waits on, how far it got -- because that is
+fluid; `blocked_by` names only the tasks it must follow. When the plan
+changes, change the task: that edit always matters to its reader.
+
+An Issue is a known problem and its possible solutions. A task that
+mirrors one (`issue:`) is the plan for solving it.
+
 ---
 
 ## Edges
@@ -249,9 +264,10 @@ task could hold.
 
 ## Blockers
 
-What is blocking progress that is not itself a task -- an external
-dependency, a decision waiting on a human. With a date and the unblock
-action.
+An external dependency blocking progress that is not itself a task: a
+vendor, another repo, a service outside the team's control. Give each
+entry a date and the unblock action. A decision waiting on the owner is
+not a blocker; it lives on its issue.
 
 ## Lessons Learned
 
@@ -297,6 +313,11 @@ Read `references/migrating-a-mono-file.md`, "Migrating a mono-file", for the pro
 
 Move the file into `tasks/done/`. Do not edit it to say "done" -- the
 directory is the state.
+
+A done task may say how the work was actually made, when that went
+wrong: a bad batch is worth a few lines for whoever digs it up. It is
+rarely read, so it is cheap; spend little time or tokens on it. Pruning
+it at the retrospective leaves it in git history.
 
 **`tasks/done/` holds the current cycle only.** At each retrospective,
 delete every entry whose work has shipped and whose lessons have
