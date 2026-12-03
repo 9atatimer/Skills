@@ -123,20 +123,21 @@ architecture skill
 - Not test-driven
 - Subjective ("works" = ???)
 
-### Missing Amnesia Recovery Protocol
+### Progress Kept in Notes
 
 **BAD:**
 
-- No "how to resume" section
-- No explicit connection between commits and TODO steps
-- No guidance on reading context from last session
+- A plan or task file that records where the work stands
+- A dated log of decisions, deviations or progress
+- Both go stale, and every later session reads them; the last commit
+  and the RED tests already say where the work stands
 
 ---
 
 ## The BDD TODO_PLAN Template [OK]
 
 The shape of the thinking a plan must cover, not a file template: a
-philosophy and recovery section (into `TODO_PLAN.md`), phases of test-first
+line on the repo's test commands (into `TODO_PLAN.md`), phases of test-first
 steps (each a task file under `tasks/`, sequenced with `blocked_by`), a
 definition of done, and the ordering (its Now list). The todo-plan skill
 says where each part lives.
@@ -203,7 +204,8 @@ history already shows it, and the note goes stale.
 
 ### Explicit Amnesia Recovery Protocol
 
-**Include this section in EVERY TODO_PLAN:**
+Resume this way. A plan does not copy these steps; it adds only what is
+particular to its repo, such as the test command:
 
 ```markdown
 ## RESUMING AFTER COMPACT AMNESIA 
@@ -222,7 +224,7 @@ If you lose context mid-session:
 
 - Explicit recovery procedure
 - Assumes zero memory retention
-- Treats TODO_PLAN as external memory
+- The commits and the tests carry the state; the plan holds only strategy
 
 ---
 
@@ -230,7 +232,7 @@ If you lose context mid-session:
 
 ### Test Separation (Copy from Pantry)
 
-Always include this in TODO_PLANs:
+The testing skills own these rules; a plan does not copy them. In short:
 
 ```markdown
 ## Testing Philosophy (CRITICAL)
@@ -261,7 +263,7 @@ Always include this in TODO_PLANs:
 
 ### No Sleep Policy
 
-Always include:
+The testing skills own this rule; a plan does not copy it. In short:
 
 ```markdown
 ### No Sleep Policy (Absolute)
@@ -340,8 +342,7 @@ Use this checklist before creating TODO_PLAN:
 - [ ] The task that writes the component's first test also names the CI job, or the existing job's scope, that runs it under `gate` (the gates skill), and lands it before that task's first GREEN commit; otherwise `gate` stays green while nothing runs the tests, until a later integration task adds the job (tds-utils PR#608)
 - [ ] Estimate: 1 behavior = 1 test = 1 commit
 - [ ] Group behaviors into phases (2-5 commits per phase)
-- [ ] Write amnesia recovery protocol
-- [ ] Include test philosophy section
+- [ ] Name the repo's test commands in the plan
 - [ ] Define acceptance criteria as passing tests
 - [ ] Pre-write commit messages
 - [ ] Estimate total commits (each = 15-30 min)
@@ -424,7 +425,7 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 - **One test, one commit** -- Each passing test = checkpoint
 - **Small phases** -- 2-5 commits max per phase
 - **Write down little** -- Only what is obscure, costly to relearn, or needed for correctness
-- **Amnesia protocol** -- Explicit recovery instructions
+- **Recover from git** -- The last commit and the RED tests say where you are
 - **Clear acceptance** -- Acceptance = tests passing, not vibes
 
 **Remember:** You're writing for a future version of yourself with zero memory. Make it impossible to get lost with tests and commits, not notes.
@@ -436,8 +437,6 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 Before publishing TODO_PLAN, verify:
 
 - [ ] BDD/TDD philosophy section present
-- [ ] Testing philosophy section present (with timeouts, no-sleep)
-- [ ] Amnesia recovery protocol present
 - [ ] Each phase has 2-5 steps maximum
 - [ ] Each step = 1-2 commits (not 7)
 - [ ] All steps have explicit commit messages pre-written

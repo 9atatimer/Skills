@@ -51,9 +51,9 @@ Contents:
 
 ---
 
-## Testing Philosophy (CRITICAL)
+## Testing
 
-[Include test separation, timeout requirements, mocking strategy]
+[This repo's test commands; the testing skills own the rules]
 
 ---
 
@@ -146,7 +146,7 @@ test(feature): add foo validation test (RED)
 
 **Documentation:**
 
-- [ ] Architecture doc updated (if design changed)
+- [ ] Drift from the design records filed as issues (the retrospective skill)
 - [ ] README updated (if user-facing)
 
 **Quality:**
@@ -155,32 +155,6 @@ test(feature): add foo validation test (RED)
 - [ ] Type checker passes (if applicable)
 - [ ] No TODO/FIXME comments in code
 - [ ] Code review complete (if required)
-
----
-
-## Notes & Decisions
-
-### Architectural Decisions
-
-```
-[Date] - [Decision]: [Rationale]
-```
-
-### Deviations from Design
-
-```
-[Date] - [What changed]: [Why]
-```
-
-### Technical Debt
-
-```
-[Date] - [Shortcut taken]: [Plan to address]
-```
-
----
-
-**This TODO_PLAN is a living document. Update it after EVERY commit!**
 ```
 
 ---
@@ -273,6 +247,7 @@ Copy this for each phase:
 **Acceptance:** Test GREEN, others still pass
 
 **Commit Point:** `feat([scope]): implement [behavior_2] (GREEN)`
+```
 
 ---
 

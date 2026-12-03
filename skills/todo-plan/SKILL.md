@@ -227,7 +227,6 @@ every future session.
 ```markdown
 # {Project Name} -- TODO Plan
 
-> **Updated:** YYYY-MM-DD
 > **Design:** link to the design doc, if applicable
 
 ## How to Use This File

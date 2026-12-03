@@ -134,8 +134,9 @@ lesson that only records confusion.
 ### Record discovered issues
 
 Anything you found that is *not* drift: pre-existing bugs, deferred work
-the doc names as future, follow-ups you chose not to do. File them. Do not
-leave them in a PR description, where they die when the PR merges.
+the doc names as future, follow-ups you chose not to do. File each one
+worth doing; a follow-up nobody will do is noise. Do not leave them in a
+PR description, where they die when the PR merges.
 
 ### Turn change failures into checks
 
