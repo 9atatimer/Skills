@@ -53,7 +53,8 @@ jobs:
 
   # The adherence suite judges the change in its ci stage (tds-utils
   # docs/design/DESIGN.ARCH-ADHERENCE.md; Issue#601). `uses:` and `tools_ref`
-  # pin the same tds-utils commit and move together. Lowered and not run
+  # both follow 9atatimer/workflows main, which moves only on a tds-utils
+  # release. Lowered and not run
   # fail the job, inconclusive passes it. The job is in gate's needs since
   # its first green run here (run 42308481808, 2026-11-06; the
   # architecture's Rollout row); gate counts a skipped job as a failure, so
@@ -61,12 +62,12 @@ jobs:
   # staging branches, which the bot force-pushes so the replaced tip is not
   # fetched, the base is the staging commit's first parent.
   adherence:
-    uses: 9atatimer/workflows/.github/workflows/adherence.yml@c8ddd686cd29c4c46139f6bdda10d79047716987
+    uses: 9atatimer/workflows/.github/workflows/adherence.yml@main
     permissions:
       contents: read
       pull-requests: read
     with:
-      tools_ref: c8ddd686cd29c4c46139f6bdda10d79047716987
+      tools_ref: main
       base: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/tedium/')) && format('{0}^1', github.sha) || '' }}
       timeout_minutes: 15
     # The one credential: the adherence vault's read-only 1Password service
