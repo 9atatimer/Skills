@@ -36,7 +36,7 @@ PRs land through the tedium merge bot; the rules are in `tedium.toml` on
 
 - **Required checks.** `gate` (the `ci.yml` job that needs every other
   job) must be green on the PR head AND on the staging commit tedium
-  builds on `tedium/merge` (`status` in `tedium.toml`). The ruleset
+  builds on `tedium/merge` (`pr_status` and `status` in `tedium.toml`). The ruleset
   requires `gate` and a PR; only the tedium App may bypass it. Tedium
   lands a green PR on a reviewer's `/land`. A PR from a fork runs with a
   read-only token and is human-merge.
