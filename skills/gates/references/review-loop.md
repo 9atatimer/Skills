@@ -69,6 +69,15 @@ applies:
    A forwarder can drop without notice, so when a watch ends or the owner
    asks, re-read the PR's state from the API rather than trusting the
    watch.
+   To wait for the PR to merge or close (a `/land`, tedium, the owner's
+   merge), do not write a listener: run `gadmin github watch-pr --repo
+   <owner>/<repo> --pr <n>` with `run_in_background`. It wraps the same
+   forward, so it runs as the owner (it needs admin on the repo to create
+   the webhook), stops its forwarder on every exit, and prints one line:
+   `MERGED <repo> PR#<n> <merge-sha>` (exit 0), `CLOSED-UNMERGED
+   <repo> PR#<n>` (exit 1), or `FORWARDER-EXITED rc=<n>` (exit 2:
+   re-read the PR's state from the API). Killed, it prints `INTERRUPTED
+   <signal>` (exit 130); a usage error exits 64.
 
 - **Polling -- ONLY on a human-started schedule.**
    Polling exists solely for environments with no event delivery. It
