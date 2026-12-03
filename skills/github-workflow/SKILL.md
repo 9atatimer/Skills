@@ -265,7 +265,7 @@ Evidence, Done when. Title the defect, not the patch; one defect per
 issue. Evidence about current code names the commit it was read at. When
 you pick an issue up, re-derive the fix from the current design. Read
 `references/anatomy-and-practices.md`, "Issue Anatomy (defect vs.
-solution)", before you write an issue's title or body.
+solution)", before you write an issue or pick one up.
 
 ## Development Workflow
 
