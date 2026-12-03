@@ -250,9 +250,9 @@ task could hold.
 ## Blockers
 
 An external dependency blocking progress that is not itself a task: a
-vendor, another repo, a service outside the team's control. With a date
-and the unblock action. A decision waiting on the owner is not a
-blocker; it lives on its issue, which the owner already reads.
+vendor, another repo, a service outside the team's control. Give each
+entry a date and the unblock action. A decision waiting on the owner is
+not a blocker; it lives on its issue.
 
 ## Lessons Learned
 

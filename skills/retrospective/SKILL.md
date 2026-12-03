@@ -8,7 +8,7 @@ description: "Phase 8 of the SDLC, and the only thing that closes the loop: walk
 > **Purpose:** find out whether you built what was designed, and turn what
 > you learned into something the next agent will actually read.
 > **Runs:** after Release (and 7a): on the session's PR while it is open,
-> else in **one follow-up PR**.
+> else in **one follow-up PR** when there is anything to record.
 > -> the github-workflow skill, One open PR per repo per session
 
 **A green test suite and a clean bot review say nothing about whether you
@@ -24,15 +24,17 @@ matches what shipped, and stop.
 The retrospective exists to save the next session's tokens. Record what
 that session cannot derive from the code, the git history, the issues
 and the records: what this session learned, what the owner ruled, what
-is still open and why. Commit those first, before any drift work, so a
-session that ends mid-retrospective has already kept them. Do the work
+is still open and why, where its issue does not already say so. Commit
+those first, before any drift work, so a session that ends
+mid-retrospective has already kept them. Do the work
 yourself; a sub-agent has to rebuild the context you already hold.
 
-Record nothing those sources already hold. A note that a decision waits
-on the owner, a plan line that restates an open issue, or a summary of
-what shipped is busywork: it costs the owner a review and tells the next
-session nothing. A retrospective that adds busywork has failed. When
-nothing is left to record, record nothing and open no PR.
+Record nothing those sources already hold. A note in the repo that a
+decision waits on the owner, a plan line that restates an open issue,
+or a summary of what shipped is busywork: it costs the owner a review
+and tells the next session nothing. A retrospective that adds busywork
+has failed. When nothing is left to record and no tracking issue closes,
+open no PR.
 
 This phase used to live inside the design skill, where the freeze rule
 told implementers not to be. That is why it was skipped: the one checklist
