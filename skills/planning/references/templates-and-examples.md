@@ -45,15 +45,16 @@ Contents:
 **Commit Strategy:**
 
 - After EACH test goes from RED -> GREEN
+- When the plan changes, with the task file updated
 - After completing acceptance criteria
 
-**Notes:** only what is obscure, costly to relearn, or needed for correctness, at its layer, in the commit that found it.
+**Task files:** the plan, why, and how it got here; never the current state.
 
 ---
 
-## Testing
+## Testing Philosophy (CRITICAL)
 
-[This repo's test commands; the testing skills own the rules]
+[Include test separation, timeout requirements, mocking strategy]
 
 ---
 
@@ -66,6 +67,7 @@ If you lose context mid-session:
 - **Check `TODO_PLAN.md`'s Now list**, then open that task file: find
    where you were, see what is next
 - **Run tests:** `[test command]` -- what's still RED?
+- **Read the task file:** the plan, and why
 - **Continue from next RED test**
 
 **Example:**
@@ -146,7 +148,7 @@ test(feature): add foo validation test (RED)
 
 **Documentation:**
 
-- [ ] Drift from the design records filed as issues (the retrospective skill)
+- [ ] Architecture doc updated (if design changed)
 - [ ] README updated (if user-facing)
 
 **Quality:**
@@ -298,7 +300,6 @@ Copy this for each phase:
 **Acceptance:** Test GREEN
 
 **Commit:** `feat(auth): validate password has number (GREEN)`
-
 ```
 
 ### Bad Phase (Large, Implementation-First)

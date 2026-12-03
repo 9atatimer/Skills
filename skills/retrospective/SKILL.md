@@ -8,7 +8,7 @@ description: "Phase 8 of the SDLC, and the only thing that closes the loop: walk
 > **Purpose:** find out whether you built what was designed, and turn what
 > you learned into something the next agent will actually read.
 > **Runs:** after Release (and 7a): on the session's PR while it is open,
-> else in **one follow-up PR** when there is anything to record.
+> else in **one follow-up PR** if there is anything worth recording.
 > -> the github-workflow skill, One open PR per repo per session
 
 **A green test suite and a clean bot review say nothing about whether you
@@ -28,10 +28,23 @@ them until someone removes it. Write a thing down only when it is
 obscure, costly to relearn, or needed for correctness: a lesson with its
 mechanism, an owner's ruling, drift the code does not show. Status goes
 stale before it is read, so never write into the repo that something
-waits on the owner, restate an open issue, or summarize what shipped. When a task or
-a plan entry is wrong, fix it; do not add a note beside it. A
-retrospective that writes anything else has failed. When nothing passes
-that bar and no tracking issue closes, open no PR.
+waits on the owner, restate an open issue, or summarize what shipped.
+When a task or a plan entry is wrong, fix it; do not add a note beside
+it. A retrospective that writes anything else has failed. When nothing
+passes that bar and no tracking issue closes, open no PR.
+
+A retrospective is about lessons, not history: not how the sausage was
+made, but how not to make a bad batch and what made a better one. Each
+kind of thing it writes has one home:
+
+- **Lessons learned** keep a mistake from being repeated.
+- **Key Decisions** record the justification for choosing one path over
+  another.
+- **Tasks** carry short- and medium-term planning from session to
+  session (the todo-plan skill).
+- **A done task** may say how the work was made, when it turned out to
+  be a bad batch. It is almost never read, so it costs later sessions
+  nothing; spend little time or tokens on it.
 
 Commit what passes first, before any drift work, so a session that ends
 mid-retrospective has already kept it. Do the work yourself; a sub-agent

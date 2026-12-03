@@ -47,20 +47,20 @@ architecture skill
 
 ---
 
-## Core Philosophy: Test-First, Commit Often, Write Down Little
+## Core Philosophy: Test-First, Commit Often, Plan Durably
 
 **The Pillars of Amnesia-Resistant Planning:**
 
 - **RED -> GREEN -> COMMIT** -- Never implement without a failing test first
 - **Small Steps** -- Each step = ONE test passing = ONE commit (not 7 features)
-- **Write down little** -- A note only when it is obscure, costly to relearn, or needed for correctness (the retrospective skill)
+- **Durable Plans** -- The task file holds the plan and why, so another session can pick it up
 
 **Why this matters:**
 
 - Compact amnesia can strike mid-phase
 - Last commit message = breadcrumb trail back to context
 - Failing tests = clear "what's next" signal
-- Every note is read by every later session until someone removes it, and a stale one misleads them all
+- Task files = the plan, durable past the session that made it
 
 ---
 
@@ -123,21 +123,20 @@ architecture skill
 - Not test-driven
 - Subjective ("works" = ???)
 
-### Progress Kept in Notes
+### Missing Amnesia Recovery Protocol
 
 **BAD:**
 
-- A plan or task file that records where the work stands
-- A dated log of decisions, deviations or progress
-- Both go stale, and every later session reads them; the last commit
-  and the RED tests already say where the work stands
+- No "how to resume" section
+- No explicit connection between commits and TODO steps
+- No guidance on reading context from last session
 
 ---
 
 ## The BDD TODO_PLAN Template [OK]
 
 The shape of the thinking a plan must cover, not a file template: a
-line on the repo's test commands (into `TODO_PLAN.md`), phases of test-first
+philosophy and recovery section (into `TODO_PLAN.md`), phases of test-first
 steps (each a task file under `tasks/`, sequenced with `blocked_by`), a
 definition of done, and the ordering (its Now list). The todo-plan skill
 says where each part lives.
@@ -192,20 +191,31 @@ Commit: feat(auth): implement all validation
   -> Commit: feat(auth): add email format validation (GREEN)
 ```
 
-### Write Down Only What Passes the Bar
+### What a Task File Holds
 
-Keep no checkpoint on a cadence. When a step teaches something obscure,
-costly to relearn, or needed for correctness, write it down in the
-commit that found it, at the layer the sdlc skill (law 15) names: a code
-comment, the repo's `AGENT.md`, or an unsettled lesson in
-`TODO_PLAN.md`. The commit message carries everything else, and the rest
-dies with the session. A note that records progress is busywork: git
-history already shows it, and the note goes stale.
+Task files are written by LLMs for LLMs. A plan made in a session is lost
+when the session ends; the task file makes it durable, so another
+session can pick the work up after this one is terminated, compacted or
+migrated. Only a session working that task reads it, so give it enough
+starting context to begin at once:
+
+- **The plan**: what to build, in what order, and how it will be tested.
+- **The why and how that came out of planning**, and the history that
+  led to the task. A load-bearing why or how that came from somewhere
+  else belongs in the design, architecture or as-built record; the task
+  links to it.
+- **Never the current state**: what it waits on, how far it got. That is
+  fluid, and git, the tests and the `tasks/done/` move already show it.
+  `blocked_by` names only tasks this one must follow.
+
+When the plan changes, update the task file in the same commit: a change
+to a task is always relevant to the session that reads it. A lesson that
+avoids a repeated mistake goes to its own layer, not the task (the sdlc
+skill, law 15).
 
 ### Explicit Amnesia Recovery Protocol
 
-Resume this way. A plan does not copy these steps; it adds only what is
-particular to its repo, such as the test command:
+**Include this section in EVERY TODO_PLAN:**
 
 ```markdown
 ## RESUMING AFTER COMPACT AMNESIA 
@@ -217,6 +227,7 @@ If you lose context mid-session:
 - **Check `TODO_PLAN.md`'s Now list**, then open that task file: find
    where you were, see what is next
 - **Run tests:** `[test command]` -- what's still RED?
+- **Read the task file:** the plan, and why
 - **Continue from next RED test**
 ```
 
@@ -224,7 +235,7 @@ If you lose context mid-session:
 
 - Explicit recovery procedure
 - Assumes zero memory retention
-- The commits and the tests carry the state; the plan holds only strategy
+- Treats TODO_PLAN as external memory
 
 ---
 
@@ -232,7 +243,7 @@ If you lose context mid-session:
 
 ### Test Separation (Copy from Pantry)
 
-The testing skills own these rules; a plan does not copy them. In short:
+Always include this in TODO_PLANs:
 
 ```markdown
 ## Testing Philosophy (CRITICAL)
@@ -263,7 +274,7 @@ The testing skills own these rules; a plan does not copy them. In short:
 
 ### No Sleep Policy
 
-The testing skills own this rule; a plan does not copy it. In short:
+Always include:
 
 ```markdown
 ### No Sleep Policy (Absolute)
@@ -314,6 +325,11 @@ feat(github): implement comment classifier (GREEN)
 feat(workspace): implement lock acquisition (GREEN)
 ```
 
+**Plan changes:**
+```
+docs(auth): task-012 parses tokens with the stdlib, not a regex
+```
+
 **Why this format:**
 
 - `(RED)` = "I wrote a failing test, didn't implement yet"
@@ -342,7 +358,9 @@ Use this checklist before creating TODO_PLAN:
 - [ ] The task that writes the component's first test also names the CI job, or the existing job's scope, that runs it under `gate` (the gates skill), and lands it before that task's first GREEN commit; otherwise `gate` stays green while nothing runs the tests, until a later integration task adds the job (tds-utils PR#608)
 - [ ] Estimate: 1 behavior = 1 test = 1 commit
 - [ ] Group behaviors into phases (2-5 commits per phase)
-- [ ] Name the repo's test commands in the plan
+- [ ] Each task file gives a fresh session enough to start: the plan, why, and how it got here
+- [ ] Write amnesia recovery protocol
+- [ ] Include test philosophy section
 - [ ] Define acceptance criteria as passing tests
 - [ ] Pre-write commit messages
 - [ ] Estimate total commits (each = 15-30 min)
@@ -385,10 +403,10 @@ Use this checklist before creating TODO_PLAN:
 **Problem:** Commit granularity too coarse, amnesia recovery hard
 **Solution:** Commit every test that passes, no matter how small
 
-### "I'll write down what I learn as I go"
+### "The plan is in my head"
 
-**Problem:** Notes that restate the commits go stale, and every later session reads them
-**Solution:** Write down only what is obscure, costly to relearn, or needed for correctness, at its layer, in the commit that found it
+**Problem:** The session ends and the plan ends with it
+**Solution:** Write the plan into the task file before the work, and update it when the plan changes
 
 ### "Acceptance criteria are obvious"
 
@@ -424,11 +442,11 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 - **Tests FIRST** -- Write failing test before any implementation
 - **One test, one commit** -- Each passing test = checkpoint
 - **Small phases** -- 2-5 commits max per phase
-- **Write down little** -- Only what is obscure, costly to relearn, or needed for correctness
-- **Recover from git** -- The last commit and the RED tests say where you are
+- **Durable plan** -- The task file holds the plan and why, never the current state
+- **Amnesia protocol** -- Explicit recovery instructions
 - **Clear acceptance** -- Acceptance = tests passing, not vibes
 
-**Remember:** You're writing for a future version of yourself with zero memory. Make it impossible to get lost with tests and commits, not notes.
+**Remember:** You're writing for a future version of yourself with zero memory. Make it impossible to get lost.
 
 ---
 
@@ -437,6 +455,8 @@ Read `references/templates-and-examples.md`, "Examples", for one of each.
 Before publishing TODO_PLAN, verify:
 
 - [ ] BDD/TDD philosophy section present
+- [ ] Testing philosophy section present (with timeouts, no-sleep)
+- [ ] Amnesia recovery protocol present
 - [ ] Each phase has 2-5 steps maximum
 - [ ] Each step = 1-2 commits (not 7)
 - [ ] All steps have explicit commit messages pre-written

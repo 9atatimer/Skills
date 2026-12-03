@@ -104,6 +104,20 @@ A task's body is the opposite -- it is intent, and it goes stale the
 moment the design moves. Check it against `implements:` before you trust
 it.
 
+A task is short- to medium-term planning, written by an LLM for the LLM
+that picks it up: a session's own plan dies when the session ends, and
+the task file carries it across a termination, a compaction or a hand-off.
+Only the session working the task reads it, so give it enough starting
+context to begin at once: the plan, the why and how that came out of
+planning, and the history that led to the task. A load-bearing why or how
+that came from anywhere else belongs in the design, architecture or
+as-built record, and the task links to it. A task never records its
+current state -- what it waits on, how far it got -- because that is
+fluid; `blocked_by` names only the tasks it must follow. When the plan
+changes, change the task: that edit always matters to its reader.
+
+An Issue is different: a known problem and its possible solutions.
+
 ---
 
 ## Edges
@@ -227,6 +241,7 @@ every future session.
 ```markdown
 # {Project Name} -- TODO Plan
 
+> **Updated:** YYYY-MM-DD
 > **Design:** link to the design doc, if applicable
 
 ## How to Use This File
@@ -236,10 +251,9 @@ test command. A short table of key reference documents.
 
 ## Where Things Stand
 
-Orientation for a cold-start agent, in prose: only what it cannot work
-out from the code, the records and the tasks. Keep it true; delete a line
-that is no longer, rather than adding a correction. Not a log or a
-status report -- git history and `tasks/done/` hold what happened.
+Orientation for a cold-start agent, in prose: what exists, what works,
+what the shape of the thing is. Narrative, not a log -- git history and
+`tasks/done/` hold the record of what happened.
 
 ## Now
 
@@ -298,6 +312,11 @@ Read `references/migrating-a-mono-file.md`, "Migrating a mono-file", for the pro
 
 Move the file into `tasks/done/`. Do not edit it to say "done" -- the
 directory is the state.
+
+A done task is the one place to say how the work was actually made,
+when that went wrong: a bad batch is worth a few lines for whoever digs
+it up. It is almost never read, so it costs later sessions nothing, but
+spend little time or tokens on it.
 
 **`tasks/done/` holds the current cycle only.** At each retrospective,
 delete every entry whose work has shipped and whose lessons have
