@@ -233,14 +233,15 @@ build it, and it is judged by the same test.
 
 ## Check the seams before the human does
 
-Run `designomatic run <draft> --panel seam-review`: a one-cycle panel
-asking exactly this phase's question -- is each axis named, does each map
+Run the self-review panel over the record with this phase's question
+as its lenses -- is each axis named, does each map
 to one seam, is anything seamed that has one implementation forever. Ask
 the layer question in the same pass: is every behavior traced to one
 application function, is any domain module handed a port, is there one
 composition root per runtime. And the tier question: does every platform
 feature the record leans on name the tier that gates it, checked against
-every repository the design targets. -> the designomatic skill
+every repository the design targets. -> the self-review skill, Design
+records
 
 ---
 

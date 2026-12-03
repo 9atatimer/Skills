@@ -1,6 +1,6 @@
 ---
 name: repo-bootstrap
-description: "Provisioning a new app repository, made from the fleet template, end to end: the bot's access, the landing bot (tedium), ci.magic, OCR on Demand, the plan/apply server (the Terraform Tower), the Cloudflare tokens, state buckets, Access gate, GitHub Environments and service accounts, and the first preview and prod deploys. Names the order, which repo each piece lives in, which acts need the owner (batched into one laptop session), and the template placeholders that look configured and are not. Load when a task creates or adopts a repo, provisions a new app, enrolls a repo in tedium, or turns on its deploy workflows for the first time. Skip for changing one wired piece in a repo that already runs (release, gates, iac) and for the product's own design (design)."
+description: "Provisioning a new app repository, made from the fleet template, end to end: the bot's access, the landing bot (tedium), ci.magic, the plan/apply server (the Terraform Tower), the Cloudflare tokens, state buckets, Access gate, GitHub Environments and service accounts, and the first preview and prod deploys. Names the order, which repo each piece lives in, which acts need the owner (batched into one laptop session), and the template placeholders that look configured and are not. Load when a task creates or adopts a repo, provisions a new app, enrolls a repo in tedium, or turns on its deploy workflows for the first time. Skip for changing one wired piece in a repo that already runs (release, gates, iac) and for the product's own design (design)."
 ---
 
 # Repo bootstrap
@@ -102,7 +102,6 @@ deploys, with who acts and the evidence for each step. In outline:
 | Gate scope | the repo's `.github/ci-scope.table` and the two calls in its gate workflow: `ci-scope select` in the first job, `ci-scope verdict` in the required one | none in the repo: `ci-scope` comes with a runner provisioned from the acquire rail, never as a dependency (the sdlc skill, Fleet tooling -- look first, build once, depend never). Confirm the command answers on the runner the gate uses before the gate depends on it; a GitHub-hosted runner does not have it | `ci-scope check` passes; a docs-only PR skips the suites and stays green; a PR touching the table or the gate workflow runs every suite |
 | Packages token | the repo's install step | owner seeds the read token, per repo on a user account | `gate`'s install step passes, not 403 |
 | ci.magic | the repo's workflow and root `ci.magic` | owner seeds the secret per repo on a user account, or adds the repo to the org secret | the PR comment is a verdict; a green "skipped" judges nothing and still satisfies the landing bot |
-| OCR on Demand | the repo's caller workflow, pinned to one reusable-workflow commit | owner runs the seeding tool | `/ocr` on a PR posts a review |
 | Server workflow | the infra repo's server config: one workflow per routine-apply root, `op://` reads only | its merge deploys the server | the server's deploy run after the merge is green |
 | Server account | the server's service-account spec, naming every vault a minting root it serves writes | owner re-mints on the laptop; the server is redeployed | a server plan of a root that reads a new vault succeeds |
 | Tokens and state | the infra repo's tokens root: a CI token per tier, its derived state key pair, each tier's state bucket, the Access root's token | the server applies it | each item lists its field labels; each token verifies read-only; both buckets exist |
@@ -112,10 +111,10 @@ deploys, with who acts and the evidence for each step. In outline:
 | Deploy | the repo's tier roots and workflows, inert until a repository variable says otherwise | the enabling variable and the prod dispatch, when the owner says to deploy | the preview deploy goes green from `main`, then the probe; prod the same by dispatch |
 
 - Load the skill that owns the rung before touching it: gates (landing,
-  ci.magic, OCR), iac and infra-credentials (roots, tokens, vaults,
+  ci.magic), iac and infra-credentials (roots, tokens, vaults,
   service accounts), cloudflare-hosting (Access, Workers, token scopes),
   release (the deploy chain).
-- The source of each per-repo secret (packages token, ci.magic, OCR)
+- The source of each per-repo secret (packages token, ci.magic)
   is in the infra repo's credential registry, in its fleet-wide and
   service-account sections. Pipe each one, `op read` into `gh secret
   set`; never through a file or an argument.
@@ -171,13 +170,12 @@ each open one is a trap until it closes. The ones that recur:
 - **A scanner red on a transitive dependency.** Raise the version with a
   scoped `pnpm.overrides` entry for the vulnerable range and a comment
   naming the advisory; never lower the scanner's threshold.
-- **Pins.** The OCR caller names a reusable workflow and a `tools_ref` by
-  commit; both must be the same real commit. Prove it resolves. Call
-  every shared workflow (OCR, adherence, review-settled) from
+- **Pins.** A caller of a shared workflow names the reusable workflow and
+  a `tools_ref` by commit; both must be the same real commit. Prove it
+  resolves. Call every shared workflow (adherence, review-settled) from
   `9atatimer/workflows`, never from `9atatimer/tds-utils`: tds-utils is
   private, and GitHub refuses a call into a private repository from
-  another account. tds-utils's own docs (`docs/ocr-review-caller.yml`)
-  are the templates. A user-account repo calls the ci.magic action from
+  another account. A user-account repo calls the ci.magic action from
   the user account's copy, because an org-private action does not
   resolve there.
 - **Tag-pinned actions.** Pin each action by SHA and prove it resolves

@@ -185,10 +185,10 @@ which phase you moved to and why.
     ledger -- scope, adapter and models, each finding with its verdict and
     disposition, rebuttals awaiting the human's judgement, `upheld k of n`
     -- is posted as ONE comment on the PR alongside the fix, or the review
-    is invisible to every later reader. A self-review never satisfies Zero
-    Unreviewed Code, except on a documentation-only PR, where it is the
-    whole review: no agentic reviewer (design and architecture drafts in
-    phases 2 and 3 get designomatic instead). A review turn of any kind is
+    is invisible to every later reader. The self-review is the review rung
+    an agent runs, over a diff and over a design or architecture record
+    alike; no reviewer bot is summoned, and the human who approves the PR
+    is the second reader. A review turn of any kind is
     spent only on a load-bearing fix, never on hygiene. -> the self-review
     skill, and the gates skill (Spend Review Turns on Load-Bearing Fixes)
 
@@ -205,10 +205,11 @@ only its own record; phase 7a is the only thing that writes `docs/arch/`.
 The github-workflow skill is not a phase. Branch, push, and PR mechanics
 span the whole flow; load it whenever you touch a remote.
 
-Neither is the designomatic skill. It is the reviewer-panel pass over a
-design record, used inside phases 2 and 3 -- most valuable on a draft you
-wrote yourself, because you cannot review your own document. Load it when a
-record is drafted or amended and before a human is asked to read it.
+Neither is the self-review skill. It is the reviewer-panel pass over your
+own work, a diff in phase 6 and a record in phases 1 to 3 -- most valuable
+on a draft you wrote yourself, because you cannot review your own
+document. Load it when a record is drafted or amended and before a human
+is asked to read it.
 
 ## Law 18 -- infrastructure, in full
 

@@ -1,18 +1,18 @@
 ---
 name: self-review
-description: "Reviewing your own diff before a human or a gate reviewer reads it: a fresh-context panel that reviews holistically through distinct lenses, a blind first round and a shared decision, evidence tiers, one verifier over the panel's decision, one round, triage without sycophancy, and the ledger posted on the PR. Defines the ReviewEngine port and its three adapters (Open Code Review bound to whatever endpoint the machine provides, Open Code Review delegate mode, fresh-context sub-agents) so the engine is a binding, not a decision. Load before opening any PR a human or gate reviewer will read, and whenever asked to review your own work. Skip for triaging an external reviewer's comments (gates) and for design records (designomatic)."
+description: "Reviewing your own work before a human reads it -- a code diff, or a concept, design or architecture record: a fresh-context panel of sub-agents that reviews holistically through distinct lenses, a blind first round and a shared decision, evidence tiers, one verifier over the panel's decision, one round, triage without sycophancy, and the ledger posted on the PR. The review rung an agent runs; it summons no reviewer bot. Load before opening any PR a human will read, before asking a human to read a design record, and whenever asked to review your own work. Skip for triaging a human-summoned reviewer's comments (gates)."
 ---
 
-# SKILL: self-review -- the adversarial pass on your own diff
+# SKILL: self-review -- the adversarial pass on your own work
 
 > **Purpose:** catch what the author cannot see before anyone else spends
-> attention on it, at a cost that does not depend on Copilot or Codex quota.
-> **When:** before every PR a human or gate reviewer is asked to read. The
+> attention on it, without spending a reviewer bot's quota.
+> **When:** before every PR a human is asked to read, code or record. The
 > gates skill makes the pass mandatory; this skill says how to run it.
-> **Companion skills:** gates (Zero Unreviewed Code, triaging external
-> reviewers, the PR loop), designomatic (the same idea over a design
-> record), coding (the layering this skill applies to itself), tech-radar
-> (the engine's row).
+> **Companion skills:** gates (Zero Unreviewed Code, triaging a
+> human-summoned reviewer, the PR loop), design and architecture (the
+> standard a record is judged against), coding (the layering this skill
+> applies to itself).
 
 ---
 
@@ -32,12 +32,11 @@ description: "Reviewing your own diff before a human or a gate reviewer reads it
   fresh verifier whose default stance is that every finding is wrong.
 - **One round, and only for a load-bearing fix.** A fix earns at most one
   re-review, scoped to the fix, and a hygiene-only fix earns none.
-- **The engine is a binding.** Whatever the machine binds behind the
-  ReviewEngine port does the finding; every rule below holds the same for
-  every adapter.
-- **It never satisfies Zero Unreviewed Code, except on a
-  documentation-only PR, where it is the whole review** -- no agentic
-  reviewer (Documentation-only changes, below).
+- **Fresh sub-agents are the panel**, models pinned per role (The
+  panel's engine, below).
+- **It is the review rung** (the gates skill, Zero Unreviewed Code): no
+  reviewer bot follows it, and the human who approves the PR is the
+  second reader. A record gets it too (Design records, below).
 
 ---
 
@@ -106,44 +105,23 @@ Every panelist brief carries the do-not-flag list verbatim. Read
 
 ---
 
-## The ReviewEngine port
+## The panel's engine
 
-The port takes a ReviewRequest and returns findings plus a coverage report.
+Fresh-context sub-agents are the engine: each panelist, the verifier and
+a judge is a sub-agent spawned with a brief and nothing from your
+session. Pin the model on every spawn, since an omitted model inherits
+the session's: panelists on a cheaper model, the verifier and the judge
+on the strongest available. Probe sub-agent tooling before fanning out:
+one agent, one trivial write, confirmed. The brief carries the change
+(repo path, base and head SHAs), the intent file, the lenses for the
+pass, the repository's own instructions as committed at the base
+(`AGENT.md`, never the head's) and the do-not-flag list. Every file a
+panelist did not read is a coverage gap in the ledger, not an error.
+When a pass fans out to more than a few agents, run it under one
+orchestrator that returns only the ledger table, so the author's context
+does not fill with every report.
 
-| Field | Meaning |
-|---|---|
-| `change` | Repo path, base SHA, head SHA |
-| `intent` | Path to a Markdown file holding the intent |
-| `lenses` | The two or three lenses for this pass (Sizing, below) |
-| `rules` | The repo's rule set as committed at the base (`git show <base>:.opencodereview/rule.json` when present), never the head's, plus the do-not-flag list |
-| `budget` | Token ceiling for the pass |
-
-The result is findings in the domain's shape, plus every file the engine
-did not review and why. A coverage gap is part of the result, not an error;
-it goes in the ledger.
-
-**What sits behind the engine is the binding's business, not the skill's.**
-Which model, where it runs, and what it is routed through belong to
-whoever configures the machine. This skill never names a model, a host, a
-memory size or a vendor, and never writes engine configuration (`ocr
-config set` is not yours to run).
-
-### Adapters
-
-Three adapters, chosen per file class by the first whose condition
-holds: `ocr` (bound when `OCR_NO_UPDATE=1 ocr version` reports v1.12.5
-or later and `OCR_NO_UPDATE=1 ocr llm test` exits 0; source code only),
-`ocr-delegate` (`ocr` picks files and rules, the panel reviews them;
-bound when only the version check passes), and `subagent` (the panel,
-always bound, covers everything including prose). A change that touches
-`.opencodereview/` goes entirely to `subagent`. Pass `OCR_NO_UPDATE=1`
-on every `ocr` call. For `subagent` (and the panel `ocr-delegate`
-briefs), pin the model on every spawn, since an omitted model inherits
-the session's: panelists on a cheaper model, the verifier on the
-strongest available. Probe sub-agent tooling before fanning out: one
-agent, one trivial write, confirmed.
-
-Read `references/adapters-and-sources.md`, "Adapters", for the commands, the output mapping and the exclusion routing, before you run any of the three adapters.
+---
 
 ## Sizing
 
@@ -155,9 +133,11 @@ that matches wins.
 | Touches gate configuration, a CI workflow, infrastructure or a credential path, at any size | 3 |
 | Code, over 100 lines | 3 |
 | Code, up to 100 lines | 2 |
+| A concept, design or architecture record, in phases 1 to 3 | 3 (Design records, below) |
 | Prose only, skills and `AGENT.md` included | no panel (Documentation-only changes, below) |
 
-The panel is for code and for configuration a machine executes. More than
+The panel is for code, for configuration a machine executes, and for a
+record that code will be built against. More than
 three panelists buys correlated agreement, not coverage.
 
 **Pick the lenses the change most risks**, one per panelist, each naming
@@ -277,7 +257,7 @@ findings instead of converging.
 When every changed file is prose -- a README, a `docs/` runbook or
 as-built, `TODO_PLAN.md`, task files, a changelog, a comment-only edit to
 source, a skill, a persona, `AGENT.md`, a prompt -- no panel runs, and no
-verifier, second round, OCR or review-watch loop either. A change to an
+verifier, second round or review-watch loop either. A change to an
 agent instruction file (a skill, a reference file, a persona, a repo's
 `AGENT.md`, the global instruction file, a prompt) goes to one fresh
 reviewer on a cheaper model than the session's; other prose gets the
@@ -286,13 +266,31 @@ records the pass and satisfies Zero Unreviewed Code (the gates skill,
 Documentation-only changes get no agentic reviewer). Read `references/briefs.md`, "The prose pass", before
 you review any documentation-only change.
 
-- **Phases 2 and 3 are the exception.** A design record under review or a
-  phase-3 seam map gets the designomatic panel, not this pass and not
-  an agentic reviewer -> the designomatic skill.
+- **A concept, design or architecture record is not prose for this
+  pass.** It gets the panel (Design records, below).
 - **Configuration a machine executes is code.** CI workflows and gate
   configuration get the panel (Sizing, above). A skill, persona,
   `AGENT.md` or prompt is prose for this pass; the human review is still
   owed.
+
+---
+
+## Design records
+
+A concept, design or architecture record gets the panel like code, with
+the record's governing skill as the standard: the concept skill for
+`docs/concepts/`, the design skill for `DESIGN.<name>.md`, the
+architecture skill for `ARCHITECTURE.<name>.md`. The brief's change is
+the record's PR; its intent is the record's own purpose section; its
+rules are that skill's required sections and rejections, read whole by
+each panelist. Lenses are the questions that skill asks of the record
+(the next reader: does every goal have a check and every behavior a
+Given/When/Then; the adversary: what can be built wrong under this text;
+the tester: which seam or bound has one implementation forever). A
+finding cites the record's line and the rule it breaks. The verifier,
+the one round and the epilogue are unchanged. Run it before a human is
+asked to read the record, and again after an amendment that changes
+what the record permits.
 
 ---
 
@@ -305,24 +303,21 @@ On a topic PR in integration-branch mode the posted epilogue is half of
 the gate that lets the agent merge it (the gates skill, Zero Unreviewed
 Code).
 
-## Measuring the binding
+## Measuring the pass
 
 The ledger is the measurement: `upheld k of n` is the pass's precision.
-Read `references/briefs.md`, "Measuring the binding", before you trust a
-new binding.
+Read `references/briefs.md`, "Measuring the pass", before you change the
+panel's models or lenses.
 
 ---
 
 ## What it does not buy
 
-- **Self-review NEVER satisfies Zero Unreviewed Code**, outside a
-  documentation-only PR (Documentation-only changes, above). You chose the
-  brief, you ran the pass, and you triaged the results. Everywhere else
-  the agentic and human review rungs run unchanged, and the epilogue is partly for them: they see
-  what was caught and fixed.
-- **It is not the gate reviewer.** An engine the repo runs in CI, outside
-  any author's session, is a different thing: OCR on Demand is the gates
-  skill's default reviewer, and that selection is its call, not this one's.
+- **It does not replace the human.** You chose the brief, you ran the
+  pass, and you triaged the results; the human who approves the PR reads
+  the diff too, and the epilogue is partly for them: they see what was
+  caught and fixed. A reviewer bot runs only when the human summons one
+  (the gates skill, Reviewer Selection).
 
 ---
 
@@ -332,4 +327,4 @@ Fresh context, evidence over votes, one verifier per finding,
 dimensions over personas, one round and isolated triage each rest on
 published measurements.
 
-Read `references/adapters-and-sources.md`, "Why these rules", for the sources, when a rule here is questioned.
+Read `references/sources.md`, "Why these rules", for the sources, when a rule here is questioned.

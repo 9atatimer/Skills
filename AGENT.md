@@ -53,9 +53,10 @@ PRs land through the tedium merge bot; the rules are in `tedium.toml` on
   `.github/workflows/review-settled.yml` still posts the status on every
   non-fork head, but the pinned tds-utils checker (7643b92, tds-utils
   PR#571) no longer judges reviews or threads and never waits. Neither
-  `pr_status` nor the ruleset requires it. An agent summons only OCR on
-  Demand (`/ocr`); Copilot and Codex review only when the human fires
-  the trigger (the gates skill, Reviewer Selection). The checker is
+  `pr_status` nor the ruleset requires it. An agent summons no reviewer
+  bot: the self-review pass is the review it runs, and Copilot and Codex
+  review only when the human fires the trigger (the gates skill, Reviewer
+  Selection). The checker is
   pinned by commit (`uses:` and `tools_ref:` carry the same tds-utils
   sha); bump both together.
 - **Prose is scanned for ASCII at commit time.** The publicity guard
@@ -88,16 +89,10 @@ step number is cited by other text.
 **A skill states policy; a vendor tool's mechanics belong in tested
 code.** Flags, exit codes, config-file layering and exclusion reasons
 written into a skill are surface that review cannot converge on: nothing
-executes the prose, so only a reader can catch it drifting from the tool.
-In [Skills PR#77](https://github.com/9atatimer/Skills/pull/77) the
-`self-review` skill's `ocr` adapter section drew new, valid defects in the
-self-review pass and in each of five Copilot rounds; 10 of the 16 fixes
-those rounds forced were `ocr` mechanics (rule-file layering, exclusion
-and failure classes, missing flags, output fields, minimum version). Keep a skill to what
+executes the prose, so only a reader can catch it drifting from the tool,
+and every review round finds new drift. Keep a skill to what
 an agent must decide and type; put translation and routing in a tool with
-tests. Standing exceptions, until the tool that replaces each ships: the
-`self-review` skill's `ocr` sections
-([Skills issue#81](https://github.com/9atatimer/Skills/issues/81)) and
+tests. Standing exception, until the tool that replaces it ships:
 `skills/release/references/deploy-mechanics.md`
 ([Skills issue#85](https://github.com/9atatimer/Skills/issues/85)).
 

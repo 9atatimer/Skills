@@ -139,9 +139,9 @@ This file stays over 15 KB on purpose: the laws and the phase table apply to eve
     lesson.
 16. **A self-review leaves its epilogue on the PR.** The ledger of the
     adversarial pass over your own diff is posted as ONE comment on the
-    PR alongside the fix. A self-review never satisfies Zero Unreviewed
-    Code, except on a documentation-only PR, where it is the whole
-    review. A review turn of any kind is spent only on a load-bearing
+    PR alongside the fix. The self-review is the review rung: no reviewer
+    bot follows it; the approving human is the second reader. A review
+    turn of any kind is spent only on a load-bearing
     fix, never on hygiene. Read `references/laws-detail.md`, "Law 16",
     for what the ledger holds. -> the self-review skill, and the gates
     skill (Spend Review Turns on Load-Bearing Fixes)
@@ -217,8 +217,8 @@ one-pass the tests. Do not.
 | Phase | Artifact | Exit gate | Load |
 |---|---|---|---|
 | 1 Concept | `docs/concepts/<idea>/` -- statement of work + user stories | a human funds it | the concept skill |
-| 2 Design | `docs/design/DESIGN.<name>.md` | a human merges it (merged is the approval) | the design skill; run the panel before the PR -> the designomatic skill |
-| 3 Architecture | `docs/design/ARCHITECTURE.<name>.md` -- seams, module map, use-case surface, bounds placed, operability | a human merges it (merged is the approval) | the architecture skill; run the seam-review panel before the PR -> the designomatic skill |
+| 2 Design | `docs/design/DESIGN.<name>.md` | a human merges it (merged is the approval) | the design skill; panel before the PR -> the self-review skill, Design records |
+| 3 Architecture | `docs/design/ARCHITECTURE.<name>.md` -- seams, module map, use-case surface, bounds placed, operability | a human merges it (merged is the approval) | the architecture skill; panel before the PR -> the self-review skill, Design records |
 | 3b Planning | `tasks/`, ordered in `TODO_PLAN.md` | a phased, test-first route | the planning skill |
 | 4 Behaviors | the next behavior, RED | it fails because the code does not exist | the testing skill + the stack-specific one |
 | 5 Code | source | GREEN | the coding skill + the language style skill |
@@ -231,7 +231,7 @@ Three records, three skills, three kinds of fact: the design record
 holds what the system can and cannot do, the architecture record how it
 intends to, the as-built what runs, tuned values included. A number, a
 label or a threshold is never a design or architecture fact. The
-github-workflow skill and the designomatic skill are not phases. Read
+github-workflow skill and the self-review skill are not phases. Read
 `references/laws-detail.md`, "Three records, and the two skills that are
 not phases", when you are unsure which record a fact belongs in.
 

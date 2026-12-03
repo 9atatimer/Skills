@@ -13,11 +13,9 @@ Contents:
 - Body-only findings / bot finding
 - Required checks
 - review-settled as a status
-- Summoning OCR
 - Batching and the hygiene-only tail
 - Sentry files
 - Why Copilot and Codex are human-summoned
-- Self-review is not an independent reviewer
 - Documentation-only definition
 - Owner's request fires the trigger
 - Why self-review is every time
@@ -112,10 +110,11 @@ semgrep`, then `semgrep --config=p/default --config=p/security-audit
 
 ## Documentation-only edges
 
-- **Except a design or architecture draft in phases 2 and 3.** A design
-  record under review (`docs/design/`) or a phase-3 seam map gets the
-  designomatic panel instead of the self-review pass, and never an
-  agentic reviewer -> the designomatic skill.
+- **A concept, design or architecture record is not prose for this
+  pass.** A record under review (`docs/design/`, `docs/concepts/`) gets
+  the self-review panel with the record's governing skill as its standard
+  (the self-review skill, Design records), not the one-reviewer prose
+  pass.
 - **Prose that agents follow is reviewed as prose.** A PR whose every
   changed file is prose -- skills, personas, `AGENT.md`/`CLAUDE.md` and
   prompts included -- gets no panel: an agent instruction file goes to
@@ -133,8 +132,7 @@ semgrep`, then `semgrep --config=p/default --config=p/security-audit
 ## Body-only findings / bot finding
 
 - **Zero open threads is not zero findings.** Every reviewer files some
-  findings with no thread: OCR's unanchored ones in upstream's sticky
-  summary comment, Copilot's in the `Suppressed comments` and
+  findings with no thread: Copilot's in the `Suppressed comments` and
   `Previously missed` blocks of its review body (the mechanics file has
   the record of what each has hidden). `review-settled` counts threads
   only, so it goes green with such a finding open. On every wake, and
@@ -180,28 +178,15 @@ first.
   review is on that head AND every review thread is resolved; the ruleset
   requires it and tedium checks it before batching. A push after the
   latest review turns it red on the new head: those tail commits are
-  unreviewed until an agentic re-review runs (within the per-reviewer
-  turn cap) or a human explicitly looks at them. Never merge a PR whose
+  unreviewed until the self-review re-review covers them, a
+  human-summoned reviewer's turn does (within the per-reviewer turn cap),
+  or a human explicitly looks at them. Never merge a PR whose
   tail commits nobody has seen; when the cap has fired, the remaining
   feedback becomes `pr-todo` issues and the PR is handed to a human --
   say so in the handoff so the human knows the tail is theirs to review.
   There is no workflow trigger for a thread being resolved: the epilogue
   comment (law 16) is what re-evaluates the status after the last thread
   closes.
-
-## Summoning OCR
-
-It runs only where the repo
-  carries `.github/workflows/ocr-review-caller.yml` and is seeded
-  (tds-utils `docs/ops/ocr-review.md`); on a repo without it, summon
-  nothing and say in the handoff that the agentic rung is unserved. It
-  never selects Markdown: on a PR whose reviewable files are all `.md`
-  (a skill, a persona, an `AGENT.md`) a run can only fail
-  `reviewed-nothing`, so do not summon it there either; record the same
-  unserved rung in the handoff, never a reason to reach for another bot.
-  An agent summons by the `/ocr` comment alone, on the repo's configured
-  backend. A dispatch that overrides the backend or model (`cf-ai-gateway`
-  and `anthropic` are billed per run) is the human's to fire.
 
 ## Batching and the hygiene-only tail
 
@@ -210,8 +195,8 @@ It runs only where the repo
   Hygiene rides along with a load-bearing push when there is one; when
   there is none, the round ends with no re-request.
 - **A hygiene-only tail is a recorded exception to Zero Unreviewed
-  Code.** Commits after the last agentic review that carry only hygiene
-  are not re-reviewed by that bot. Name their SHAs in the epilogue or
+  Code.** Commits after the last review pass that carry only hygiene are
+  not re-reviewed. Name their SHAs in the epilogue or
   handoff comment so the human who lands the PR knows the tail is theirs
   to read. Where the repo requires `review-settled`, the status stays red
   on that head: say so in the handoff and let the human decide whether a
@@ -236,22 +221,7 @@ It runs only where the repo
   codex quota is shared with workloads the agent cannot see. Every
   Copilot or Codex invocation is a human budget decision. Only who
   summons differs: once such a review exists, triage it with exactly the
-  same machinery and seriousness as OCR's.
-
-## Self-review is not an independent reviewer
-
-This pass is where the reviewing happens. The agentic reviewer bot that
-follows (OCR; Copilot or Codex only when a human summons one -- Reviewer
-Selection below) is the mechanical gate over a diff that has already been
-through it, not the first pair of eyes.
-
-- Self-review NEVER satisfies Zero Unreviewed Code, except on a
-  documentation-only PR, where it is the whole review (next section).
-  You chose the brief, you ran the pass, and you triaged the results; it
-  is a cheap correction for author blindness, not an independent
-  reviewer. Everywhere else the agentic and human review rungs run
-  unchanged, and the epilogue exists partly so those
-  reviewers can see what was already caught and fixed.
+  same machinery and seriousness as the self-review ledger's.
 
 ## Documentation-only definition
 
@@ -276,8 +246,8 @@ repo requires `review-settled`, it stays red: a human lands it.
 ## Why self-review is every time
 
 An author cannot review their own diff: you re-read your intent rather
-than the code. **Run the self-review pass before every PR a human or gate
-reviewer is asked to read**, not when you feel like a second opinion: an
+than the code. **Run the self-review pass before every PR a human is
+asked to read**, not when you feel like a second opinion: an
 author who decides case by case decides "not this one" on the diffs that
 most need it. How to run it -- the fresh-context lens panel, its blind
 round and shared decision, evidence tiers, the one verifier, one round,

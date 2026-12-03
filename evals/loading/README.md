@@ -40,7 +40,6 @@ diff"). Neither had an errored run.
 | gates | 5/10, then 3/10 | 9/10, then 10/10 |
 | self-review | 6/10, then 6/10 | 9/10, then 10/10 |
 | github-workflow | 5/10, then 4/10 | 7/10, then 9/10 |
-| designomatic | 10/10, then 8/10 | 9/10, then 10/10 |
 
 One run moves a skill by up to two cases, so compare a description change
 over several runs, not one.

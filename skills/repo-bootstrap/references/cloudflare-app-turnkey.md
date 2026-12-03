@@ -220,9 +220,6 @@ named; copy it from there, do not rebuild it.
   - `CI_MAGIC_OP_SA_TOKEN` (the ci.magic row of Service accounts);
     without it ci.magic posts a green skip that judges nothing, and the
     landing bot accepts it.
-  - OCR on Demand: tds-utils `bin/seed-ocr-review` sets
-    `OLLAMA_GATEWAY_OP_SA_TOKEN` and its variables (the registry's
-    Ollama Gateway section lists the holders; add the repo there).
   On an organization repo, a secret the org already holds needs the
   repo added to its repository list instead.
   Evidence: `gh secret list -R <o>/<r>` names each one.

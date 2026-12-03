@@ -138,15 +138,14 @@ never close and reopen one.
   "Preview the ready PR", before you dispatch a preview or tell the owner
   a PR is ready to land.
 - Title it as a conventional-commit summary: `feat(scope): short description`.
-- AI review: once the epilogue is posted, summon OCR on Demand with a
-  `/ocr` PR comment when the diff holds a file OCR reads; an all-Markdown PR gets the
-  self-review pass instead, and Copilot and Codex review only when the
-  human summons them (the gates skill, Reviewer Selection). Re-summon OCR with
-  a fresh `/ocr` only after a push that carries a load-bearing fix. A
-  hygiene-only push is answered with its SHA on the thread and no
-  re-summon. Address feedback, push, re-summon when earned, wait, within
-  the per-reviewer turn cap (the gates skill, Spend Review Turns on
-  Load-Bearing Fixes).
+- Review: the self-review pass runs before the PR and its epilogue is
+  posted on it; an agent summons no reviewer bot, and Copilot and Codex
+  review only when the human summons them (the gates skill, Reviewer
+  Selection). After a push that carries a load-bearing fix, run the
+  self-review re-review over the fix delta. A hygiene-only push is
+  answered with its SHA on the thread and no re-review. Address a
+  human-summoned reviewer's feedback, push, wait, within the per-reviewer
+  turn cap (the gates skill, Spend Review Turns on Load-Bearing Fixes).
 - Landing: an enrolled repo lands through tedium (below); any other repo
   is human-merge.
 

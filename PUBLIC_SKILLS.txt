@@ -19,7 +19,6 @@ coding
 concept
 decision-models
 design
-designomatic
 gates
 gcp-ops
 github-workflow

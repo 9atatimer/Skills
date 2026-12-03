@@ -21,19 +21,17 @@ Contents:
 
 ## Review-watch loop
 
-A PR review is **iterative, not one-shot**. Start this loop by default
-after opening any PR -- do not wait for the human to ask -- except a
-documentation-only PR, which has no agentic reviewer and no loop (Spend
-Review Turns on Load-Bearing Fixes). Push fixes,
-nudge re-review, repeat until quiescent. Applies to human-prefixed and
-agent-prefixed PRs alike.
+A PR review is **iterative, not one-shot**. Start this loop only while a
+reviewer the human summoned is active on the PR; with none, there is no
+loop. Push fixes and reply on the threads; the human decides whether to
+re-summon. Applies to human-prefixed and agent-prefixed PRs alike.
 
-The loop runs against the **active reviewer**: OCR by default, or
-whichever reviewer the human summoned (see Reviewer Selection). Queue
-detection (step 2), re-summons (step 5), and the termination
-conditions all key off the active reviewer -- never summon OCR while a
-human-summoned reviewer is active, and never re-request greptile at
-all.
+The loop runs against the **active reviewer**: whichever reviewer the
+human summoned (see Reviewer Selection); an agent summons none, so with
+no human-summoned reviewer there is no loop. Queue detection (step 2),
+the step-5 handling of a load-bearing push, and the termination
+conditions all key off the active reviewer, and never re-request
+greptile at all.
 
 ### Transport
 
@@ -94,9 +92,8 @@ applies:
    - First wake after a push: ~2 min
    - Subsequent quiet wakes: ~2 min
 
-   OCR's review job runs up to 9 min and Copilot's observed window is
-   ~4-6 min, so a 2-min cadence catches a posted review within 2 min
-   worst case and ~1 min on average.
+   Copilot's observed window is ~4-6 min, so a 2-min cadence catches a
+   posted review within 2 min worst case and ~1 min on average.
    Pass the loop's continuation prompt verbatim to the scheduling
    primitive (in Claude Code, `ScheduleWakeup`) so the next wake
    re-enters this flow.
@@ -125,8 +122,7 @@ carve-out, not an ordered list.
    (`mcp__github__pull_request_read method=get` -> `.state` +
    `.requestedReviewers`). `state` `MERGED` or `CLOSED` stops the loop
    immediately. Otherwise each reviewer signals in-flight and done
-   differently -- OCR by reactions on its `/ocr` comment and a summary
-   review on the head, Copilot by its bot in the requested reviewers,
+   differently -- Copilot by its bot in the requested reviewers,
    codex by reactions and a state comment -- and
    `references/reviewer-mechanics.md` gives the signal, the fetch and
    the stall rule for each. In flight: reschedule the next wake and
@@ -168,11 +164,10 @@ carve-out, not an ordered list.
      reply convention below so the thread is marked addressed.
 
 5. **After a push that carries a load-bearing fix** (Spend Review Turns
-   on Load-Bearing Fixes), re-summon the review -- but only OCR, the one
-   reviewer an agent may summon: post a fresh `/ocr` comment on the PR
-   (the mechanics file has the dispatch form and the identity rule).
-   When Copilot, codex or greptile is the active reviewer, fire nothing
-   -- no Copilot request, no `@codex review` -- reply on the threads with
+   on Load-Bearing Fixes), run the self-review re-review over the fix
+   delta (the self-review skill, Re-review) and fire no bot -- no Copilot
+   request, no `@codex review`, no `/ocr` -- whichever reviewer is
+   active: reply on the threads with
    the fix SHAs, state that the branch is ready for another pass, and
    let the human decide whether to re-summon.
 
@@ -226,7 +221,7 @@ Stop when any of these fires:
   loop alive indefinitely. If a requested agentic reviewer produces no
   review across ~30 minutes of waiting (in polling mode, ~10
   consecutive quiet wakes), treat it as stalled: report state, surface
-  to the user, and stop. OCR and codex: the 15-minute rules in the
+  to the user, and stop. Codex: the 15-minute rule in the
   mechanics file.
 - A comment is architecturally ambiguous -- ask the human inline in the
   session as plain text (never a question-picker widget -- they break on
@@ -338,8 +333,8 @@ When the turn cap fires for a reviewer:
    mode: the fork). A native `defer` reply type and a thread-resolve
    verb (exposing thread node ids) are tracked gadmin enhancements.
 
-- **Do not re-summon** that reviewer on this PR again -- no `/ocr`,
-   and never a Copilot or Codex trigger in any case. The cap
+- **Do not re-summon** that reviewer on this PR again, and never fire a
+   Copilot or Codex trigger in any case. The cap
    is a stop on the trigger, not just on your responses.
 
 In subscription mode, ignore any subsequent `<github-webhook-activity>`
@@ -352,7 +347,7 @@ scheduled wake (in Claude Code, the next `ScheduleWakeup`).
 
 | Event | Action |
 |-------|--------|
-| Review overview -- OCR's summary review, a Copilot overview -- (with inline comments behind it) | Fetch the full batch once via `gadmin`; triage together, not per event. |
+| Review overview -- a Copilot overview, a Codex state comment -- (with inline comments behind it) | Fetch the full batch once via `gadmin`; triage together, not per event. |
 | Single inline comment (human reply, no review overview) | Triage and act on that one thread. |
 | `check_run` failure | Get the job log via `gadmin github actions get-job`; classify (flake / config / real bug); fix or report. |
 | PR merged or closed | Acknowledge and stop. |
@@ -364,8 +359,8 @@ Self-pacing mode is the right primitive:
 
 ```
 /loop check my open PRs for reviewer feedback, triage and respond per the
-github-workflow skill, push fixes, re-summon OCR and wait (~2 min) only
-when a push was load-bearing, repeat until settled or capped.
+github-workflow skill, push fixes, re-review the fix delta only when a
+push was load-bearing, and wait (~2 min); repeat until settled or capped.
 ```
 
 `/loop` is the human starting the schedule -- the only sanctioned

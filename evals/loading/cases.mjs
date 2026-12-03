@@ -48,7 +48,7 @@ export const CASES = [
     "Push my branch to my fork and open a PR against upstream.", // github-workflow
     "Write unit tests for this parser.", // testing
     "Record the lesson from this bug in TODO_PLAN.md.", // todo-plan
-    "Run a reviewer panel over my design doc draft.", // designomatic
+    "Run a reviewer panel over my design doc draft.", // self-review
     "Replace the em-dashes in this README with ASCII.", // markdown
     "What should I name my feature branch?", // github-workflow
     "Deploy this worker to production.", // release
@@ -60,7 +60,7 @@ export const CASES = [
     "Review my diff for bugs before I open the PR.",
     "Run an adversarial review of the changes on my branch.",
     "I wrote this code. Check it for defects before Copilot sees it.",
-    "Is Open Code Review set up as my review engine, and how do I bind it?",
+    "Run a reviewer panel over my design doc draft before the owner reads it.",
     "How many review dimensions should I run on a 50-line change?",
     "Post the self-review ledger on my PR.",
     "A finder flagged a possible null dereference. How do I verify it before fixing?",
@@ -70,7 +70,7 @@ export const CASES = [
   ]),
   ...no("self-review", [
     "Copilot left comments on my PR. How do I handle them?", // gates
-    "Get a reviewer panel's opinion on my design record.", // designomatic
+    "Get a reviewer panel's opinion on my design record.", // self-review
     "Open a pull request for my branch.", // github-workflow
     "Write tests for the new endpoint first.", // testing
     "Make this markdown file ASCII-only.", // markdown
@@ -96,37 +96,13 @@ export const CASES = [
     "CI went red after my last push.", // gates
     "Copilot asked for changes on my PR. Triage them.", // gates
     "Adversarially review my diff before the PR.", // self-review
-    "Review my design doc with a panel.", // designomatic
+    "Review my design doc with a panel.", // self-review
     "Write the failing test first for this bug.", // testing
     "Convert the curly quotes in this doc to straight ones.", // markdown
     "Ship this release to production.", // release
     "Add a Cloudflare R2 bucket in terraform.", // iac
     "Sequence these tasks with blocked_by.", // planning
     "The lint hook rejects my commit. How do I fix it?", // gates
-  ]),
-  ...yes("designomatic", [
-    "Review my design doc draft before I ask a human to read it.",
-    "Run a reviewer panel on docs/design/DESIGN.CACHE.md.",
-    "Which panel do I use for a seam review?",
-    "Get a second opinion on the design record I just wrote.",
-    "My design draft promises nothing checkable. Test whether its goals are falsifiable.",
-    "The panel run failed partway. Where are its outputs?",
-    "Add a security-minded persona to our design review panel.",
-    "Check my phase-3 seam map before I request approval.",
-    "Is this early design sketch worth continuing? Give it a quick panel pass.",
-    "Can an agent amend a merged design record with the panel?",
-  ]),
-  ...no("designomatic", [
-    "Write a design doc for the new sync feature.", // design
-    "Review my code diff for bugs.", // self-review
-    "Copilot reviewed my PR; triage its comments.", // gates
-    "Open a PR for the design doc.", // github-workflow
-    "Fix the em-dashes in the design doc.", // markdown
-    "Write tests for the cache layer.", // testing
-    "Name the seams this change adds.", // architecture
-    "Break the approved design into phases.", // planning
-    "Turn my rough idea into a statement of work.", // concept
-    "Walk the frozen design against what shipped.", // retrospective
   ]),
   ...yes("lmde-daemons", [
     "Add a LaunchAgent so my local webhook listener starts at login and restarts if it crashes.",
@@ -220,7 +196,7 @@ export const CASES = [
     "Route the lessons from this retrospective to the right layer.", // retrospective
     "Write the system prompt our product's support assistant sends to the model.", // coding
     "Add a codex overlay hook that sets its MCP servers at launch.", // clai
-    "Choose the reviewer personas for the panel over my design doc draft.", // designomatic
+    "Choose the reviewer personas for the panel over my design doc draft.", // self-review
     "A review bot flagged my PR. Do I fix it or reject it on the thread?", // gates
     "Should this yes/no judgement be a rule, a classifier or an LLM call?", // decision-models
   ]),

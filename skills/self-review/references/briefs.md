@@ -12,7 +12,7 @@ Contents:
 - The prose pass
 - The prose brief
 - The epilogue
-- Measuring the binding
+- Measuring the pass
 - Synthesis and the panel's decision
 - Lenses
 - Do not flag
@@ -137,26 +137,25 @@ One PR comment, posted after triage, with the fixes already pushed. Never a
 running narration, never a promise of fixes not yet pushed.
 
 - The change reviewed (base and head SHAs).
-- The adapter for each file class, and the model for each role
-  (panelist, verifier, judge).
+- The model for each role (panelist, verifier, judge).
 - The lenses run, and why that many.
 - The ledger: each finding, the panel's status and any dissent, its
   verdict, its disposition. Residue awaiting the human goes last, with
   the author's rebuttal beside it.
-- Coverage gaps, from synthesis's audit and from the engine.
+- Coverage gaps, from synthesis's audit and from the panel's coverage lines.
 - The tests the reviewers ran.
 - `upheld k of n`: the pass's precision, measured.
 
 Quote the least output that proves a point, and redact secrets, tokens and
 internal hostnames from it: the PR may be public.
 
-## Measuring the binding
+## Measuring the pass
 
 The ledger is the measurement. `upheld k of n` in every epilogue is the
-precision of that pass. A binding whose passes are mostly dropped is noise:
-say so in the retrospective and change the binding, not these rules. Before
-trusting a new binding, run it over a change with a known defect and
-confirm it finds it.
+precision of that pass. A panel whose passes are mostly dropped is noise:
+say so in the retrospective and change its models or lenses, not these
+rules. Before trusting a changed panel, run it over a change with a known
+defect and confirm it finds it.
 
 ## Synthesis and the panel's decision
 
@@ -173,7 +172,7 @@ The author builds one table from every round-1 report, clerically:
 
 Round 2, once: each panelist gets the table and the round-2 brief, and
 returns a stance on every row. A row's status weighs every panelist that
-took a stance -- `ocr` takes none, so it is not counted. Its holders are
+took a stance. Its holders are
 the panelists who raised it, agree or refine; the rest disagree:
 
 - **consensus** -- no panelist disagrees. Refinements travel with the row.

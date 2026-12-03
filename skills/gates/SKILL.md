@@ -20,7 +20,7 @@ expensive:
 | 1 | Pre-commit hooks -- lint, build, test, gitleaks, trivy, semgrep | your machine | Git Hook Discipline, below |
 | 2 | CI status checks | the PR | read the job log, fix, push |
 | 3 | ci.magic assertions | the PR | the assertion names the file and the violation |
-| 4 | Agentic review (OCR by default; Copilot or Codex only when the human summons one; never on a Markdown-only PR) | the PR | the review-watch loop, below; Spend Review Turns on Load-Bearing Fixes says when a turn is owed |
+| 4 | Review: the adversarial self-review pass over your own diff (the self-review skill), and Copilot or Codex only when the human summons one | your session, with the ledger posted on the PR | triage every finding; one re-review for a load-bearing fix (Spend Review Turns on Load-Bearing Fixes) |
 | 5 | Review settled and merge authorization by the gates: the repo's required check `gate` plus the `review-settled` status, both green on the head | the PR | address or defer; never merge around it. On a repo without `tedium.toml`, a human reviews and merges |
 
 **A red gate is a diagnosis prompt, not an obstacle.** The laws below
@@ -90,12 +90,12 @@ blocked by a gate is not authorization to move it.
 ## Zero Unreviewed Code (CRITICAL)
 
 - **NEVER land code no one has reviewed. The target is 0% unreviewed
-  code.** Every pushed commit must be looked at by a reviewer --
-  agentic (OCR, Copilot, Codex) or human -- before the PR merges. Two
-  recorded exceptions are in Spend Review Turns on Load-Bearing Fixes
-  below: a documentation-only PR, which the self-review pass alone
-  reviews, and a hygiene-only tail after the last agentic review, which
-  the handoff names for the human. The third is a topic PR in
+  code.** Every pushed commit is read by the self-review pass (the
+  self-review skill), whose ledger is posted on the PR, and by the human
+  who approves the PR; a Copilot or Codex review exists only when the
+  human summoned it. A hygiene-only tail pushed after the last pass is
+  named in the epilogue for the human (Spend Review Turns on
+  Load-Bearing Fixes). The one other exception is a topic PR in
   integration-branch mode (next bullet).
 - **Integration-branch mode.** In a repo whose agent instruction file
   names an integration branch, the agent merges a topic PR into that
@@ -131,13 +131,10 @@ asked to read**, not when you feel like a second opinion. How to run it is
 the self-review skill; why it is mandatory every time is in
 `references/gate-detail.md`, "Why self-review is every time".
 
-- Self-review NEVER satisfies Zero Unreviewed Code, except on a
-  documentation-only PR, where it is the whole review (next section),
-  and on a topic PR in integration-branch mode (Zero Unreviewed Code,
-  above); the
-  agentic and human review rungs run unchanged everywhere else. Read
-  `references/gate-detail.md`, "Self-review is not an independent
-  reviewer", for why.
+- The self-review pass is the review rung an agent runs; no bot is
+  summoned to follow it. The human who approves the PR is the second
+  reader, and the epilogue exists partly so they see what was already
+  caught and fixed.
 
 ## Spend Review Turns on Load-Bearing Fixes (CRITICAL)
 
@@ -228,20 +225,12 @@ mechanics -- how each is summoned, how its queue reads, where it files
 findings outside threads, when it is stalled -- are
 `references/reviewer-mechanics.md`; this section is who may summon whom.
 
-- **OCR on Demand (Open Code Review) is the default agentic reviewer,
-  and the only one an agent may summon or re-summon.** Every PR's AI
-  review cycles run on it unless the human directs otherwise -- except
-  a documentation-only PR, which gets none (Spend Review Turns on
-  Load-Bearing Fixes). Summon it with a PR comment whose body is `/ocr`,
-  from an owner's or collaborator's identity (the human's token
-  qualifies; the OCR design's Q3 ruling). It runs only where the repo
-  carries `.github/workflows/ocr-review-caller.yml`; on a repo without it,
-  summon nothing and say in the handoff that the agentic rung is unserved.
-  It never selects Markdown (do not summon it on an all-`.md` PR). An agent
-  summons by the `/ocr` comment alone; a dispatch that overrides the
-  backend or model (`cf-ai-gateway` and `anthropic` are billed per run)
-  is the human's to fire. Read `references/gate-detail.md`,
-  "Summoning OCR", before you summon it.
+- **An agent summons no reviewer bot.** The self-review pass is the
+  review an agent runs over its own diff, and over a concept, design or
+  architecture record (the self-review skill, Design records). Every bot
+  review costs quota the owner holds: where a repo still carries an OCR
+  on Demand caller, only the owner posts `/ocr`, and a designomatic
+  panel is not run.
 - **Copilot and Codex are human-summoned ONLY -- and "human-summoned"
   means the human fires the trigger themselves** (a Copilot review
   request; a PR comment containing `@codex review`). An agent NEVER
@@ -249,7 +238,7 @@ findings outside threads, when it is stalled -- are
   request, and not to nudge a re-review after pushing fixes. If the
   human's trigger misfires (wrong handle, no bot reaction), say so and
   let the human re-post. Once such a review exists, triage it with exactly
-  the same machinery and seriousness as OCR's. Why this is a human budget
+  the same machinery and seriousness as the self-review ledger's. Why this is a human budget
   decision: `references/gate-detail.md`, "Why Copilot and Codex are
   human-summoned".
 - **The owner's own request in the session fires the trigger:** when the
@@ -272,12 +261,13 @@ pr-todo deferral and Zero Unreviewed Code apply unchanged.
 
 ## Review-watch loop
 
-A PR review is **iterative, not one-shot**. Start the loop by default
-after opening any PR, except a documentation-only PR (no agentic reviewer,
-no loop). It runs against the active reviewer (OCR by default), on events,
-never on a timer you set yourself; polling runs only on a schedule the
-human started. With no events tool, the event source is a background
-webhook watch (`references/review-loop.md`, Transport). It stops when the PR merges or closes, when the active
+A PR review is **iterative, not one-shot**. The loop runs only while a
+reviewer the human summoned (Copilot, Codex, Greptile) is active on the
+PR; with no such reviewer there is no loop, and the PR waits for the
+human. It runs on events, never on a timer you set yourself; polling runs
+only on a schedule the human started. With no events tool, the event
+source is a background webhook watch (`references/review-loop.md`,
+Transport). It stops when the PR merges or closes, when the active
 reviewer is done and quiet, when the per-reviewer turn cap fires (the
 remaining feedback becomes `pr-todo` issues), on a pass whose actions were
 all rejections or all hygiene, or when a comment needs the human's design

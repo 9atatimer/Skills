@@ -163,9 +163,9 @@ Read `references/authoring.md`, "Apply the Style Guide", for the prose and table
 
 ## Reviewing an Existing Design Doc
 
-**Run the panel before you ask a human.** `designomatic run <draft> --panel
-design-review` puts several distinct lenses over the document against the
-SDLC skills (this one and architecture) -> the designomatic skill. It
+**Run the panel before you ask a human.** The self-review panel puts
+several distinct lenses over the document with this skill as the standard
+-> the self-review skill, Design records. It
 matters most for a document *you* drafted. The checklist stays yours to
 apply; the panel is a first pass, and the merge is the approval.
 
@@ -297,7 +297,7 @@ no "Current Status" section. Each state lives where git and GitHub keep
 it:
 
 - **In progress:** the record is on an open PR's branch. Run the
-  reviewer panel before the PR (-> the designomatic skill)
+  reviewer panel before the PR (-> the self-review skill, Design records)
 - **Approved and frozen:** the record is on the default branch. The
   merge is the approval and the freeze, when a human lands it: a human
   merges the PR or posts its `/land`. An agent never merges or lands its

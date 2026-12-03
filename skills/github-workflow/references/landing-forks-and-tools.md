@@ -21,8 +21,8 @@ the personal account:
 - Open the PR against the fork's default branch as a draft, and mark it
   ready only after the self-review epilogue is posted. Stage 1 never
   lands through tedium, so it takes no `hold`.
-- Once it is ready, say so in the handoff: a fork carries no OCR caller,
-  so summon nothing there (the gates skill, Reviewer Selection); Stage 1
+- Once it is ready, say so in the handoff: summon nothing there (the
+  gates skill, Reviewer Selection); Stage 1
   is where a human-summoned Copilot review bills the personal account. A
   documentation-only PR needs no Stage 1 (the gates skill,
   Documentation-only changes get no agentic reviewer).
@@ -234,6 +234,5 @@ Creating issues in bulk through the MCP tools:
 ## Why the fork split
 
 The fork split exists because a Copilot review, when the human summons
-one, is billed to the repository owner (OCR on Demand runs only in the
-owners' own repos, never on a personal fork): review on the personal fork first, then open the production PR
+one, is billed to the repository owner: review on the personal fork first, then open the production PR
 upstream. The fork, not any PR state, is what controls billing.

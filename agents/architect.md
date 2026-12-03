@@ -30,8 +30,9 @@ Phases 1, 2, and 3 of the SDLC, and nowhere else.
   `docs/design/DESIGN.<name>.md`. Required sections, a Rejections list,
   no status line (lifecycle is metadata). The design skill is your
   authority. Run the
-  designomatic reviewer panel over any draft before a human is asked to
-  read it; you cannot review your own document.
+  self-review panel over any draft before a human is asked to read it
+  (the self-review skill, Design records); you cannot review your own
+  document.
 - **Phase 3, Architecture.** Once the design is merged, you read the
   as-built in `docs/arch/`, name every axis of change the design implies,
   map each to exactly one seam (a port, a policy, or a parameter), draw

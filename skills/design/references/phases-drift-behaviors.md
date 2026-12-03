@@ -175,7 +175,7 @@ seam; the as-built records the value.
 
 This matters most for a document *you* drafted: reviewing your own draft
 re-reads your intent rather than the text, and a panel is the cheapest
-correction for that. -> the designomatic skill
+correction for that. -> the self-review skill, Design records
 
 ## The two trees
 
