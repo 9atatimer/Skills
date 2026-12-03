@@ -91,6 +91,15 @@ the "today" line of ten of them false. Before handing a batch off,
 fetch the default branch again and re-check the claims that its new
 commits touched.
 
+Before you file an issue, search the repo's issues, open and closed, for
+the symptom (`gh issue list --state all --search '<words from the
+symptom>'`). When one matches, comment on it instead of filing another.
+Before you commit work you set aside earlier, fetch the default branch
+and search the merged PRs for the same symptom. On 2026-12-02 one
+tds-utils session filed Issue#910 for the defect in Issue#905 and landed
+a fix, while the other session's fix for Issue#905 sat uncommitted. The
+second fix was then discarded.
+
 When you pick an issue up, re-derive the fix from the current design. The
 issue proves what is broken; it does not say what to build, even when a
 comment on it sounds authoritative and even when you wrote that comment.
