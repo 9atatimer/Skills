@@ -21,20 +21,21 @@ walk for drift and no Key Decisions to append. Do
 the lessons and discovered-issues sections, confirm `docs/ops/<tool>.md`
 matches what shipped, and stop.
 
-The retrospective exists to save the next session's tokens. Record what
-that session cannot derive from the code, the git history, the issues
-and the records: what this session learned, what the owner ruled, what
-is still open and why, where its issue does not already say so. Commit
-those first, before any drift work, so a session that ends
-mid-retrospective has already kept them. Do the work
-yourself; a sub-agent has to rebuild the context you already hold.
+The retrospective exists so the next session writes better code,
+faster. Everything written down costs every later session that reads
+it, for as long as it stays, and a note that goes stale misleads each of
+them until someone removes it. Write a thing down only when it is
+obscure, costly to relearn, or needed for correctness: a lesson with its
+mechanism, an owner's ruling, drift the code does not show. Status goes
+stale before it is read, so never write into the repo that something
+waits on the owner, restate an open issue, or summarize what shipped. When a task or
+a plan entry is wrong, fix it; do not add a note beside it. A
+retrospective that writes anything else has failed. When nothing passes
+that bar and no tracking issue closes, open no PR.
 
-Record nothing those sources already hold. A note in the repo that a
-decision waits on the owner, a plan line that restates an open issue,
-or a summary of what shipped is busywork: it costs the owner a review
-and tells the next session nothing. A retrospective that adds busywork
-has failed. When nothing is left to record and no tracking issue closes,
-open no PR.
+Commit what passes first, before any drift work, so a session that ends
+mid-retrospective has already kept it. Do the work yourself; a sub-agent
+has to rebuild the context you already hold.
 
 This phase used to live inside the design skill, where the freeze rule
 told implementers not to be. That is why it was skipped: the one checklist
@@ -203,9 +204,9 @@ missing, not that agents keep being careless. Propose the change.
 
 The loop is closed when: every divergence the work knows of is filed, any owner's ruling is
 a Key Decisions row citing its issue, every lesson sits at its layer
-(unsettled ones in `TODO_PLAN.md` alongside the open drift), nothing
-added restates what an issue, a record or git already holds, and the PR,
-if there is anything to record, is open for a human to land.
+(unsettled ones in `TODO_PLAN.md` alongside the open drift), everything
+written passes the bar above, and the PR, if anything passed it, is open
+for a human to land.
 
 Shipping code is not the same as shipping what was designed.
 
