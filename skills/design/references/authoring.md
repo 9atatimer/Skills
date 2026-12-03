@@ -30,6 +30,7 @@ conversation with the human, not a transcription.**
 | What the human settled that shapes what the design can do | Key Decisions rows, citing the concept | you |
 | What is still open | Open Questions | you |
 | What the idea leans on | dependencies and sequencing | you |
+| Prior art (`PRIOR_ART.<subject>.md`) | Related Documents (what the design takes) and Rejections (what it declines), citing the source and the version read | the human decides; you write it |
 | Anything the agent assumed | confirmed or dropped | the human, before anything else |
 | Alternatives dismissed aloud | Rejections | you, from the record |
 

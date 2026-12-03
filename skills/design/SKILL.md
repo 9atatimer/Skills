@@ -140,10 +140,15 @@ is a conversation with the human: they decide which aspirations become
 Goals and confirm or drop every assumption first.
 
 The concept's `PRIOR_ART.<subject>.md` files feed Related Documents
-(what the design takes) and Rejections (what it declines), each checked
-again at its source. Prior art found during this phase is recorded the
-same way, in the concept's directory, or in a new
-`docs/concepts/<idea>/` when there is none (the concept skill).
+(what the design takes) and Rejections (what it declines); the human
+decides which. Cite the source itself, with the version read, never the
+concept file, which is disposable, and re-check each claim there. A
+prior-art subject named this way is a source, not something the design
+is built from, so the ban on naming vendors does not cover it. Prior
+art found during this phase is recorded the same way, in the idea's
+concept directory, creating only that directory and the file when
+there is none (the concept skill). Developer tooling records prior art
+in its runbook.
 
 Read `references/authoring.md`, "If a concept exists, phase 2 converts it", when a concept exists for the design you are writing.
 
