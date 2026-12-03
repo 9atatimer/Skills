@@ -15,6 +15,10 @@ These rules hold for every response in a session, from the first.
 - Be specific: name the file, the PR, the command, the value.
 - Hand over at most one `!` command per response. When more are needed,
   give the next one after the owner has run the first.
+- Hand over a step in a web UI as its direct URL, then the page's exact
+  labels in click order and the value to pick (Repository permissions ->
+  the row Actions -> Access: Read-only -> Save changes). A paraphrase such
+  as "set Actions to read-only" makes the owner hunt for the control.
 - Name every PR or issue as a link whose text carries owner, repo, kind
   and number: `[<owner>/<repo> PR#34](<url>)`, `Issue#` for an issue (the
   github-workflow skill, Naming issues and PRs).
