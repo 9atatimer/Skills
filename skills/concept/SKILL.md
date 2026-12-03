@@ -67,6 +67,7 @@ placement, not design. Choosing what to build it out of is design.
 docs/concepts/<idea>/
     CONCEPT.md              the statement of work
     STORIES.<theme>.md      user stories, one file per theme
+    PRIOR_ART.<subject>.md  one existing project, product or paper the idea resembles
 ```
 
 `docs/concepts/` is the fleet default; a repo's `AGENT.md` may name a
@@ -140,6 +141,41 @@ across all the others (what the AI may and may not do). Group by what the
 human keeps circling back to, then show them the grouping: the split
 itself is a finding, and it usually previews how the work divides into
 design records later.
+
+### PRIOR_ART.<subject>.md -- prior art
+
+Write one when the human points at something that already exists and
+resembles the idea, or when you find one while capturing it. Prior art
+shows what has been tried, what worked and what to avoid, so phase 2 does
+not rediscover it or copy its mistakes.
+
+```markdown
+# Prior art: <subject>
+
+> **Read:** <date>, at <link and the commit or version read>
+> **License:** <license>  **We use:** concepts only | <what else the human allowed>
+
+## What it is
+
+Two or three sentences, in your own words.
+
+## Useful concepts
+
+- **<concept>** -- what it does, and where it meets this idea.
+
+## Where we differ, or what to avoid
+
+- **<concept>** -- why it does not fit, or what goes wrong with it.
+```
+
+- **Concepts, not code, unless the human says otherwise.** Record what
+  the human allowed in the header. Taking code or a dependency is a
+  tech-radar decision in phase 3, never a concept-phase one.
+- **Describe it in your own words.** Quote none of its text or code.
+- **Evidence, not authority.** A prior-art file records what someone
+  else did. Phase 2 reads it, checks it again, and decides.
+- **Date the read.** A project moves on; the date and the version say
+  how stale the reading is.
 
 ## Running a concept session
 
@@ -221,6 +257,7 @@ not pre-convert.
 | What is still open | Open Questions | the agent |
 | What the idea leans on | dependencies and sequencing | the agent |
 | Alternatives the human dismissed aloud | Rejections | the agent, from the record |
+| Prior art | Related Documents for what the design takes from it, Rejections for what it declines, each re-checked at its source | the agent, with the human deciding |
 
 Nothing in that table is owed by phase 1. A concept with no Goals, no
 Non-Goals and no Rejections has not failed to finish -- those are outputs

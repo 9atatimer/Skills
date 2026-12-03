@@ -139,6 +139,12 @@ Overview, Goals, Key Decisions and Open Questions. Much of the conversion
 is a conversation with the human: they decide which aspirations become
 Goals and confirm or drop every assumption first.
 
+The concept's `PRIOR_ART.<subject>.md` files feed Related Documents
+(what the design takes) and Rejections (what it declines), each checked
+again at its source. Prior art found during this phase is recorded the
+same way, in the concept's directory, or in a new
+`docs/concepts/<idea>/` when there is none (the concept skill).
+
 Read `references/authoring.md`, "If a concept exists, phase 2 converts it", when a concept exists for the design you are writing.
 
 ### Start from the Template
