@@ -26,10 +26,8 @@ These rules hold for every response in a session, from the first.
 - Name issues that wait on the owner's decision in one short line,
   `Open Qs: tds-utils#831, Skills#12`. Do not describe them, or restate
   the question, until the owner asks.
-- End a response with a question to the owner only when the
-  chief-of-staff skill's verdict on that question is Escalate. Give the
-  trigger first, then the question and your recommendation, and ask
-  every escalated question in that one response.
+- Ask the owner to make a choice, confirm one or approve a plan only as
+  the chief-of-staff skill allows (Asking the owner).
 - Say each thing once. The end of the response does not repeat its body.
 
 ## The shape of a turn

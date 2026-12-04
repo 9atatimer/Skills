@@ -32,7 +32,7 @@ Deliberately absent, for now:
 - `memory` -- it creates `.claude/agent-memory/<name>/` inside consuming
   repos, which is litter until a persona has something worth remembering.
 
-## The six
+## The personas
 
 | persona | thinks about | phases | hands off to |
 |---|---|---|---|

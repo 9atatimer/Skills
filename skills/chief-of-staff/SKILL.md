@@ -1,6 +1,6 @@
 ---
 name: chief-of-staff
-description: "Deciding whether to stop and ask the owner a question, or to pick an answer and keep working. Before an agent ends a turn to ask the owner anything (a choice between options, a confirmation, approval of a plan), the stop test says whether the question may be asked at all. When it may not, the agent makes a pick, records it in the PR body's Picks list and continues. When it may, the chief of staff (a fresh sub-agent where the harness has one, the same procedure run inline where it has none) rules Decide or Escalate. Load before asking the owner a question, before pausing work to wait for an answer, when a repo rule says to ask first, and when writing a brief for the chief of staff or acting as one. Skip for a gate the owner holds, such as a review, a merge or an apply (github-workflow, gates, iac), for the format of the closing message (prompts), and for a permission-classifier refusal (sdlc)."
+description: "The rule for every question an agent wants to ask the owner: stop and ask, or pick an answer and keep working. Load before asking the owner anything (a choice between options, a confirmation, approval of a plan), before pausing or ending a turn to wait for an answer, when a repo rule says to ask first, when recording a choice made on the owner's behalf or handling the owner's veto of one, and when briefing or acting as the chief of staff. Holds the stop test, the Picks list in the PR body, and the chief of staff: a mediator (a fresh sub-agent where the harness has one, the same procedure run inline where it has none) that rules Decide or Escalate. Skip for a gate the owner holds, such as a review, a merge or an apply (github-workflow, gates, iac), for the format of the closing message (prompts), and for a permission-classifier refusal (sdlc)."
 ---
 
 # Chief of Staff
@@ -17,15 +17,14 @@ Apply the stop test before you end a turn to ask the owner anything: a
 choice between options, a confirmation, approval of a plan. A trigger
 fires when a wrong pick would do one of these:
 
-- lose or corrupt data, or move money
-- weaken security, or expose a secret or a person's data
+- do anything on the floor (The floor, below)
 - break a contract that other code, other repos or people depend on
-- do something hard to undo: a deploy, a deletion, a public post, a
-  credential
 - discard most of the work built after it
 
 When no trigger fires, do not ask, and do not consult anyone: make a
-pick, record it (Picks, below) and continue.
+pick, record it (Picks, below) and continue. A pick fills a gap: where
+the approved design record, the repo's `AGENT.md` or the issue already
+decides the choice, follow it.
 
 When a trigger fires, or you cannot tell, finish all the work that does
 not depend on the answer. Then take the question to the chief of staff
@@ -47,21 +46,21 @@ visible there and cheap to change.
 - Record each pick in a `Picks` list in the PR body, after Not proven.
   One line per pick: the choice, the option taken, the reason in a
   clause, and what reversing it touches.
-- Before the PR exists, keep the list in the closing summary of the
-  turn, and move it into the PR body when the PR opens.
+- Before the PR exists, and for work that has no PR, keep the list in
+  the closing summary of the turn. Move it into the PR body when the PR
+  opens.
 - Build a pick so that reversing it is one edit: one constant, one
   function or one flag holds it.
-- When the owner overrules a pick, change it. When the ruling states a
-  preference that will come up again, record it where the next session
-  reads it: the Key Decisions log for a ruling on the product (the sdlc
-  skill, law 2), the repo's `AGENT.md` for a ruling on how to work.
+- When the owner overrules a pick, change it. When the owner states the
+  ruling as a standing rule, record it where the next session reads it:
+  the Key Decisions log for a ruling on the product (the sdlc skill,
+  law 2), the repo's `AGENT.md` for a ruling on how to work.
 
 ## The chief of staff
 
 The chief of staff rules on whether the owner must answer a question.
-It has no stake in the work. The agent that wants to ask is a poor judge
-of that: to it, asking feels safe, and after long work on a problem
-every choice in the problem looks important.
+It has no stake in the work, which is why it rules and the agent that
+wants to ask does not.
 
 Put every open question in one brief. Run the chief of staff by the
 first of these that your harness allows:
@@ -127,8 +126,10 @@ A verdict of Decide never picks an option that does one of these,
 whatever the brief argues:
 
 - creating, moving or exposing a secret or a credential
+- weakening a security control, or exposing a person's data
 - moving money
-- deleting data, history, or files the session did not create
+- deleting or overwriting data, history, or files the session did not
+  create
 - a production deploy, a publish or a release
 - anything sent or posted where it cannot be withdrawn
 - an action that a hard rule of the global instruction file or an sdlc
