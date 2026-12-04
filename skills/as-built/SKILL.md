@@ -31,17 +31,19 @@ which parts are real.
 
 Two rules follow, and they are absolute:
 
-- **Nothing enters `docs/arch/` but what ships with it.** Deployed,
-  published or tagged. Where landing ships (a publish or deploy workflow
-  on the default branch), the as-built rides the PR whose landing ships
-  the change: it is written in that PR, never in a trailing one, and a
-  failed release is fixed forward. Where shipping is a later act (a
-  manual deploy, a tag), the as-built follows that act. Merged without a
+- **Nothing enters `docs/arch/` before the change it describes ships.**
+  Deployed, published or tagged. Where landing ships (a publish or deploy
+  workflow on the default branch), the as-built rides the PR whose
+  landing ships the change: it is written in that PR, never in a trailing
+  one; if the release fails, correct the as-built in the fix. Where
+  shipping is a later act (a manual deploy, a tag), the as-built follows
+  that act. Merged without a
   release is not shipped; the tracking issue, open until the
   retrospective lands, carries that gap, so this tree never needs a
   "pending" marker.
 - **An edit here with no corresponding shipped change is a smell.** The
-  as-built trails reality; it never leads it.
+  as-built describes only what ships with it; it never describes work
+  that has not shipped.
 
 ---
 
@@ -50,10 +52,11 @@ Two rules follow, and they are absolute:
 Read "release" broadly: **deploy, publish, or tag.** A monorepo of npm
 packages releases by publishing; a Worker by deploying; a library by
 tagging. Whichever it is, that is the moment the change becomes shared,
-and that is when the as-built moves. Where the merge is the release, that
-moment is the merge: the as-built is part of the PR that lands the
-change, and phase 7a comes before the retrospective, never after it. Work that ships nowhere changes no
-shared architecture; that is a correct no-op.
+and that is when the as-built moves. Where the merge is the release,
+that moment is the merge: the as-built is part of the PR that lands the
+change, and phase 7a comes before the retrospective, never after it.
+Work that ships nowhere changes no shared architecture; that is a
+correct no-op.
 
 The merged-but-unreleased gap is carried by the tracking issue, not by
 any line in a record: it stays open while the design is merged but not
