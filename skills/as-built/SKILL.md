@@ -1,6 +1,6 @@
 ---
 name: as-built
-description: "Phase 7a of the SDLC: recording the as-built of the deployed system in docs/arch/ at release -- the components, the seams as coded and what sits behind each, every tuned value per stage, the use-case surface, flows, deployment facts, radar reality, and the lessons the shape taught. Living and factual, never frozen; written by the releaser after shipping, never by the designer before. Load when a change deploys, publishes or tags, and whenever a task reads docs/arch/ to learn what is really there. Skip for intent (the design and architecture skills) and for developer tooling, whose record is a docs/ops/ runbook."
+description: "Phase 7a of the SDLC: recording the as-built of the deployed system in docs/arch/ at release -- the components, the seams as coded and what sits behind each, every tuned value per stage, the use-case surface, flows, deployment facts, radar reality, and the lessons the shape taught. Living and factual, never frozen; written by the releaser with the change that ships it, never by the designer before. Load when a change deploys, publishes or tags, and whenever a task reads docs/arch/ to learn what is really there. Skip for intent (the design and architecture skills) and for developer tooling, whose record is a docs/ops/ runbook."
 ---
 
 # SKILL: As-built (Phase 7a)
@@ -8,7 +8,8 @@ description: "Phase 7a of the SDLC: recording the as-built of the deployed syste
 > **Purpose:** keep `docs/arch/` a true description of what is deployed,
 > so the next design, plan and retrospective have a real starting point.
 > **Runs:** with Release, before the retrospective.
-> **Written by:** the releaser, after shipping. Never the designer.
+> **Written by:** the releaser, in the change that ships it (in the
+> release PR where landing is the release). Never the designer.
 
 ---
 
@@ -19,7 +20,7 @@ description: "Phase 7a of the SDLC: recording the as-built of the deployed syste
 | Describes | what we intend to build, and how | what is deployed right now |
 | Truth kind | aspirational | factual |
 | Lifecycle | **body frozen once merged** | **living, never frozen** |
-| Written by | the designer and the architect, before code | the releaser, after shipping |
+| Written by | the designer and the architect, before code | the releaser, with the change that ships |
 | Wrong when | rewritten to match the code | contains anything not yet shipped |
 
 **That opposition is why they are separate trees.** They fail in opposite
@@ -30,8 +31,13 @@ which parts are real.
 
 Two rules follow, and they are absolute:
 
-- **Nothing enters `docs/arch/` until it ships.** Deployed, published or
-  tagged. Merged is not shipped; the tracking issue, open until the
+- **Nothing enters `docs/arch/` but what ships with it.** Deployed,
+  published or tagged. Where landing ships (a publish or deploy workflow
+  on the default branch), the as-built rides the PR whose landing ships
+  the change: it is written in that PR, never in a trailing one, and a
+  failed release is fixed forward. Where shipping is a later act (a
+  manual deploy, a tag), the as-built follows that act. Merged without a
+  release is not shipped; the tracking issue, open until the
   retrospective lands, carries that gap, so this tree never needs a
   "pending" marker.
 - **An edit here with no corresponding shipped change is a smell.** The
@@ -44,7 +50,9 @@ Two rules follow, and they are absolute:
 Read "release" broadly: **deploy, publish, or tag.** A monorepo of npm
 packages releases by publishing; a Worker by deploying; a library by
 tagging. Whichever it is, that is the moment the change becomes shared,
-and that is when the as-built moves. Work that ships nowhere changes no
+and that is when the as-built moves. Where the merge is the release, that
+moment is the merge: the as-built is part of the PR that lands the
+change, and phase 7a comes before the retrospective, never after it. Work that ships nowhere changes no
 shared architecture; that is a correct no-op.
 
 The merged-but-unreleased gap is carried by the tracking issue, not by
