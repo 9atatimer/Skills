@@ -32,7 +32,7 @@ Deliberately absent, for now:
 - `memory` -- it creates `.claude/agent-memory/<name>/` inside consuming
   repos, which is litter until a persona has something worth remembering.
 
-## The five
+## The six
 
 | persona | thinks about | phases | hands off to |
 |---|---|---|---|
@@ -41,6 +41,7 @@ Deliberately absent, for now:
 | `security-engineer` | controls as tests and code, gates that keep them | 4, 5, 6 | `security-architect` (when the boundary is wrong) |
 | `sre` | the system in production: reliability, deploy, recovery | 7, 7a, NFRs in 2 | `devops-engineer` (path to prod), issues for app defects |
 | `devops-engineer` | the inner loop: tooling, local env, chatops, test infra | machinery of 4-6 | `sre` (once it is running in prod) |
+| `chief-of-staff` | whether a question is worth the owner's time: Decide or Escalate | any, on a brief | the agent that briefed it |
 
 Each file names the skills it preloads and the skills it must load on
 demand. The phase spine in `../skills/README.md` is the map they share.
