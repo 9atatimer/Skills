@@ -10,6 +10,7 @@ architecture-views
 as-built
 aws-ops
 cdp-browser
+chief-of-staff
 chrome-mcp
 clai
 cloudflare-hosting

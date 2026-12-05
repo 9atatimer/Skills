@@ -248,4 +248,28 @@ export const CASES = [
     "Choose a vector store for retrieval over our docs.", // knowledge-base
     "Should we adopt this new charting library?", // tech-radar
   ]),
+  ...yes("chief-of-staff", [
+    "The design does not say whether the smuggling odds are shown before the player chooses. Do I stop and ask the owner, or pick one?",
+    "The owner is asleep and I have three small open questions about this feature. Should I end my turn and wait for the answers?",
+    "This repo's AGENT.md says to ask the owner before coding any game rule. This rule is trivial to reverse. Do I still have to ask?",
+    "Nobody specified a default page size, so I chose 50. Where do I record that choice so the owner can overrule it?",
+    "Act as the chief of staff. Here is a brief with two open questions; rule on each one.",
+    "Should I get the owner's confirmation before I pick the name of this internal helper, or just pick it?",
+    "I cannot tell whether choosing the storage schema is a decision I can make myself or one the owner has to make.",
+    "Write the brief a mediator needs to decide whether my question really needs the owner.",
+    "I have four questions for the owner. How do I ask them so that one reply answers all of them?",
+    "The owner overruled a choice I made on their behalf. What do I do with that ruling?",
+  ]),
+  ...no("chief-of-staff", [
+    "The PR is green and waiting on the owner's review. Is it ready to land?", // github-workflow
+    "End my response with the Actions-for-you block and the status line.", // prompts
+    "The permission classifier refused my commit. What now?", // sdlc
+    "Who runs terraform apply for this module, me or the human?", // iac
+    "A review bot's finding looks wrong to me. Do I fix it or reject it on the thread?", // gates
+    "The approved design and the code disagree. Which one do I change?", // design
+    "Run a reviewer panel over my design draft before the owner reads it.", // designomatic
+    "Should this yes/no judgement in our product be a rule, a classifier or an LLM call?", // decision-models
+    "File a GitHub issue for the bug I found in passing.", // github-workflow
+    "Turn the owner's rough idea into a statement of work and user stories.", // concept
+  ]),
 ];

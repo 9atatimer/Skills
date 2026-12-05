@@ -30,7 +30,10 @@ and is the one to load first when unsure:
 epilogue, typically invoked as `/wrapup`), and the tool skills
 (`architecture-views`, `chrome-mcp`, `clai`, `decision-models`, `knowledge-base`,
 `lmde-dashboards`, `tiddlywiki`) are not phases -- they
-are loaded whenever their subject comes up.
+are loaded whenever their subject comes up. `chief-of-staff` is also
+not a phase: it is loaded when an agent is about to ask the owner a
+question, and holds the stop test, the Picks list and the chief of staff
+that rules Decide or Escalate.
 
 Neither are the platform skills. `iac` is the umbrella for declared
 infrastructure (where Terraform lives, authority, state); the Cloudflare
