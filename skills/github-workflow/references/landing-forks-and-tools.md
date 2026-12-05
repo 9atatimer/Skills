@@ -166,6 +166,26 @@ the old batch ("Canceled.") and the new `/land` queues a fresh one.
 Review approvals survive a merge commit where the Landing ruleset keeps
 them (9atatimer/tds-utils PR#808, 2026-11-15).
 
+### A landing PR
+
+A PR is landing from the owner's `/land` until it merges: tedium is
+building it, or will on its next pass, and its head carries a pending
+`tedium` status. A push to its branch cancels the batch ("Canceled.")
+and costs the owner another `/land` and another staging build; an
+agent's unrelated push cancelled 9atatimer/g1n1 PR#219's landing twice
+(2026-12-04 and 2026-12-05). So:
+
+- Commit new work for that repo locally and push nothing. Once the PR
+  reads `MERGED`, push the held commits on a new branch from the default
+  branch and open one new PR for them.
+- Push to a landing PR only a fix the landing itself needs: a red
+  staging build, or a conflict with the default branch. Then say on the
+  PR that the landing was cancelled and needs `/land` again.
+
+"Landed" means the PR reads `MERGED`, never that the push succeeded: a
+squash or rebase gives the commits new SHAs, so ancestry of your own SHA
+proves nothing.
+
 ### A held PR
 
 On an enrolled repo whose `tedium.toml` lists `hold` in `block_labels`,
