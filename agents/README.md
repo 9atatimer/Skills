@@ -63,3 +63,10 @@ ln -s "$(pwd)/agents/architect.md" .claude/agents/architect.md
 Edit here, never in a mirror. Personas are prose, so the markdown skill
 applies: ASCII only. Keep a persona under ~120 lines -- a persona that needs
 more is smuggling a skill, and the content belongs in `../skills/`.
+
+A rule that must hold when the persona's skills are not loaded is stated
+in the persona itself. `skills` is read by Claude Code only, and a persona
+started without them does not have their text, so it acts as if the rule
+did not exist. Where the same rule is also in a skill, a test holds the
+two statements equal, as `test/chief-of-staff.test.mjs` does for the
+chief of staff's floor.
