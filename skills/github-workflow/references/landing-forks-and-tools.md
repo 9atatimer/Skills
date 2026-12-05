@@ -161,7 +161,8 @@ cannot build, the PR's `tedium` check goes red with the reason ("Merge
 conflict") and a link to the batch, and the PR stays open with no other
 signal. A conflict usually means the default branch moved after the
 branch was cut. Merge the default branch into the PR branch (never
-rebase or force-push), push, and comment `/land` again: the push cancels
+rebase or force-push), push, and comment `/land` again when every
+precondition holds (A landing PR, below): the push cancels
 the old batch ("Canceled.") and the new `/land` queues a fresh one.
 Review approvals survive a merge commit where the Landing ruleset keeps
 them (9atatimer/tds-utils PR#808, 2026-11-15).
