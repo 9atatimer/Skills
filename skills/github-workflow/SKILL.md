@@ -117,8 +117,7 @@ never close and reopen one.
   succeeds and the commits reach no PR and no default branch. If `MERGED`,
   cut a new branch from the default branch and open a new PR; never
   force-push, never reopen.
-- Never push to a PR that is landing (`/land`ed since its last push, or
-  a pending `tedium` status). Read
+- Never push to a PR that is landing. Read
   `references/landing-forks-and-tools.md`, "A landing PR", first.
 - On a repo enrolled in tedium (below), open the PR ready for review
   with the `hold` label, so CI runs while the owner reads it; an approved
@@ -163,13 +162,13 @@ Read `references/landing-forks-and-tools.md`, "Two-Stage PR Workflow (fork + ups
 
 A session has at most one open PR in each repo it touches. Everything
 the session does in that repo goes onto that PR's branch, however
-unrelated the tasks: code, Key Decisions rows, review fixes and docs,
+unrelated the tasks, except while it is landing (Push & PR Flow): code, Key Decisions rows, review fixes and docs,
 each kind in its own commit so a reviewer can read it alone. Outside
 integration-branch mode, never stack PRs, and never split off a docs-only or design-record companion: a stack
 lands only in order, a split leaves each PR citing text another has not
 landed, and every extra PR is another approval and another `gate` run.
 Once the session's PR has merged or closed, later work in that repo (the
-retrospective, work held while it landed) is one new PR, from a fresh branch off the default
+retrospective, held work) is one new PR, from a fresh branch off the default
 branch. The fork flow above is one PR too: its Stage 1 PR closes when
 Stage 2 opens. A repo in integration-branch mode (next) replaces this
 rule for work on its integration branch.
