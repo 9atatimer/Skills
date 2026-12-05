@@ -1,50 +1,40 @@
 ---
 name: chief-of-staff
-description: "The rule for every question an agent wants to ask the owner: stop and ask, or pick an answer and keep working. Load before asking the owner anything (a choice between options, a confirmation, approval of a plan), before pausing or ending a turn to wait for an answer, when a repo rule says to ask first, when recording a choice made on the owner's behalf or handling the owner's veto of one, and when briefing or acting as the chief of staff. Holds the stop test, the Picks list in the PR body, and the chief of staff: a mediator (a fresh sub-agent where the harness has one, the same procedure run inline where it has none) that rules Decide or Escalate. Skip for a gate the owner holds, such as a review, a merge or an apply (github-workflow, gates, iac), for the format of the closing message (prompts), and for a permission-classifier refusal (sdlc)."
+description: "The rule for every question an agent wants to ask the owner: take it to the chief of staff first, and ask the owner only what it escalates. Load before asking the owner anything (a choice between options, a confirmation, approval of a plan), before pausing or ending a turn to wait for an answer, when a repo rule says to ask first, when recording a choice made on the owner's behalf or handling the owner's veto of one, and when briefing or acting as the chief of staff. Holds the brief, the Picks list in the PR body, and the chief of staff: a mediator (the chief-of-staff persona, a fresh sub-agent, or the same procedure run inline where the harness has neither) that rules Decide or Escalate. Skip for a gate the owner holds, such as a review, a merge or an apply (github-workflow, gates, iac), for the format of the closing message (prompts), and for a permission-classifier refusal (sdlc)."
 ---
 
 # Chief of Staff
 
 A question to the owner ends the turn, and the session then waits for
 the answer, often for hours. A wrong pick costs the work that is redone
-when the owner overrules it. This skill sets when a question is worth
-the wait, what an agent does in place of asking, and who rules on the
-questions that remain.
+when the owner overrules it. The chief of staff weighs the two for every
+question before the owner sees it, so the owner is asked less often and
+only what is worth the wait.
 
-## The stop test
+## Before you ask the owner
 
-Apply the stop test before you end a turn to ask the owner anything: a
-choice between options, a confirmation, approval of a plan. A trigger
-fires when a wrong pick would do one of these:
+Before you end a turn to ask the owner anything -- a choice between
+options, a confirmation, approval of a plan -- take the question to the
+chief of staff (below), and ask the owner only what it escalates. Do not
+decide for yourself that a question is worth asking: the agent that
+wants to ask is the one least able to tell.
 
-- do anything on the floor (The floor, below)
-- need work outside the session's PR to put right, such as a contract
-  that other repos, deployed code or people already depend on
-- discard most of the work built after it
-
-When no trigger fires, do not ask, and do not consult anyone: make a
-pick, record it (Picks, below) and continue. A pick fills a gap: where
-the approved design record, the repo's `AGENT.md` or the issue already
-decides the choice, follow it.
-
-When a trigger fires, or you cannot tell, finish all the work that does
-not depend on the answer. Then take the question to the chief of staff
-(below) before it goes to the owner.
-
-A rule in a repo's `AGENT.md` or in a skill that says to ask the owner
-before some kind of choice applies when a trigger fires for that choice.
-When none fires, make the pick and record it.
-
-A gate the owner holds (a review, a merge, an apply) is not a question
-and not a reason to stop. While it is pending, continue with the work
-that does not depend on how the gate goes.
-
-When the owner has asked in the session to see or approve something
-before you act on it, do that: the stop test does not override the
-owner's own instruction. In a repo in integration-branch mode, a
-decision that mode reserves for the owner is built as scaffolding and
-filed, as that mode says (the github-workflow skill, Integration-branch
-mode (opt-in)).
+- Where the approved design record, the repo's `AGENT.md` or the issue
+  already decides the choice, follow it. That is not a question.
+- Finish the work that does not depend on the answers first, then put
+  every open question in one brief.
+- A rule in a repo's `AGENT.md` or in a skill that says to ask the owner
+  first sends the question to the chief of staff, not straight to the
+  owner.
+- A gate the owner holds (a review, a merge, an apply) is not a question
+  and not a reason to stop. While it is pending, continue with the work
+  that does not depend on how the gate goes.
+- When the owner has asked in the session to see or approve something
+  before you act on it, do that: the chief of staff does not override
+  the owner's own instruction. In a repo in integration-branch mode, a
+  decision that mode reserves for the owner is built as scaffolding and
+  filed, as that mode says (the github-workflow skill,
+  Integration-branch mode (opt-in)).
 
 ## Picks
 
@@ -75,9 +65,9 @@ wants to ask does not.
 Put every open question in one brief. Run the chief of staff by the
 first of these that your harness allows:
 
-- a `chief-of-staff` sub-agent, given the brief
+- the `chief-of-staff` persona, given the brief
 - any fresh sub-agent, told to read this skill and rule on the brief
-- yourself, when the harness has no sub-agents: write the brief out in
+- yourself, when the harness has neither: write the brief out in
   full, then rule on it from the brief and the repo by The ruling,
   below. Write the brief before you rule, so that the ruling is made on
   stated facts.
@@ -92,7 +82,7 @@ For each question, the brief holds:
 - for each option, what reversing it would touch once the work that
   follows is built on it
 - the work that waits on the answer
-- the trigger you think fires
+- which options do something on the floor, as a fact to check
 - where the facts are: file paths, the issue, the design record. Give
   pointers, not conclusions, because the chief of staff checks them.
 
@@ -116,9 +106,12 @@ second cost is clearly the larger.
   one turn, or when the pick can be built that way. Say how: the one
   place that holds it, or the order of work that leaves little resting
   on it.
-- Rule Escalate when neither precedent nor the design record favors an
-  option, and a wrong pick would either redo most of the work built
-  after it or need work outside the session's PR to put right.
+- A trigger is one of: every option is on the floor; a wrong pick
+  would redo most of the work built after it; a wrong pick would need
+  work outside the session's PR to put right. Rule Escalate only when a
+  trigger holds and neither precedent nor the design record favors an
+  option. A repo rule that says to ask the owner first is not a
+  trigger.
 - Rule on the question asked. Do not re-plan the work, add to it or
   review it.
 

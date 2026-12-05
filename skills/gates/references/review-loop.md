@@ -164,9 +164,9 @@ carve-out, not an ordered list.
 
    - **Small and unambiguous** change -- make it, push, reply with the SHA.
      No need to ask first.
-   - **Ambiguous or architecturally significant** -- apply the stop test
-     (the chief-of-staff skill) before acting. Ask the human only what it
-     escalates, inline in the session as plain text (never a
+   - **Ambiguous or architecturally significant** -- take it to the chief
+     of staff (the chief-of-staff skill) before acting. Ask the human only
+     what it escalates, inline in the session as plain text (never a
      question-picker widget -- they break on mobile) so the question is
      in-band.
    - **Disagree** -- reject with a one-line concrete reason. Never just
@@ -429,10 +429,10 @@ classify each as one of:
   missing can be a symlink: git stores one as a blob holding its target
   path, so a diff shows a one-line file. Check `git ls-files -s <path>`
   (mode `120000`) before you act on it.
-- **Ambiguous / architecturally significant** -- apply the stop test
-  (the chief-of-staff skill). Ask the human only what it escalates,
-  inline in the session as plain text (never a question-picker widget --
-  they break on mobile).
+- **Ambiguous / architecturally significant** -- take it to the chief
+  of staff (the chief-of-staff skill). Ask the human only what it
+  escalates, inline in the session as plain text (never a
+  question-picker widget -- they break on mobile).
 
 Then, for every **Agree**, ask the question triage otherwise skips: **what
 is true today that this fix could stop being true?** A review fix lands in
