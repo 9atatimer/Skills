@@ -161,10 +161,36 @@ cannot build, the PR's `tedium` check goes red with the reason ("Merge
 conflict") and a link to the batch, and the PR stays open with no other
 signal. A conflict usually means the default branch moved after the
 branch was cut. Merge the default branch into the PR branch (never
-rebase or force-push), push, and comment `/land` again: the push cancels
+rebase or force-push), push, and comment `/land` again when every
+precondition holds (A landing PR, below): the push cancels
 the old batch ("Canceled.") and the new `/land` queues a fresh one.
 Review approvals survive a merge commit where the Landing ruleset keeps
 them (9atatimer/tds-utils PR#808, 2026-11-15).
+
+### A landing PR
+
+A PR is landing when a `/land` was given after its last push and tedium
+has not since refused it (a red `tedium` check), cancelled it or merged
+the PR. A `/land` kept while `hold` is on counts. Check before every push:
+read the PR's comments and reviews since the last push for `/land`, and
+`gh pr checks <NUMBER>` for the `tedium` check. A push to a landing PR
+cancels the batch ("Canceled.") and costs the owner another `/land` and
+another staging build; an agent's unrelated push cancelled 9atatimer/g1n1
+PR#219's landing twice (2026-12-04 and 2026-12-05). So:
+
+- Commit new work for that repo on a local branch cut from the default
+  branch, never on the landing PR's branch, and push nothing. Work that
+  needs the PR's unmerged content waits until it merges. Once the PR
+  reads `MERGED`, push the held branch and open one new PR for it.
+- Push to a landing PR only a fix the landing itself needs: a red
+  staging build, or a conflict with the default branch (A tedium
+  refusal, above). The push dismisses the approval on most rulesets, so
+  comment `/land` again only when every precondition holds; otherwise
+  say on the PR that it needs the owner's approval and `/land` again.
+
+"Landed" means the PR reads `MERGED`, never that the push succeeded: a
+squash or rebase gives the commits new SHAs, so ancestry of your own SHA
+proves nothing.
 
 ### A held PR
 
