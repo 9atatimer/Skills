@@ -18,7 +18,8 @@ choice between options, a confirmation, approval of a plan. A trigger
 fires when a wrong pick would do one of these:
 
 - do anything on the floor (The floor, below)
-- break a contract that other code, other repos or people depend on
+- need work outside the session's PR to put right, such as a contract
+  that other repos, deployed code or people already depend on
 - discard most of the work built after it
 
 When no trigger fires, do not ask, and do not consult anyone: make a
@@ -34,8 +35,16 @@ A rule in a repo's `AGENT.md` or in a skill that says to ask the owner
 before some kind of choice applies when a trigger fires for that choice.
 When none fires, make the pick and record it.
 
-A gate the owner holds (a review, a merge, an apply) is not a question,
-and the stop test does not apply to waiting on one.
+A gate the owner holds (a review, a merge, an apply) is not a question
+and not a reason to stop. While it is pending, continue with the work
+that does not depend on how the gate goes.
+
+When the owner has asked in the session to see or approve something
+before you act on it, do that: the stop test does not override the
+owner's own instruction. In a repo in integration-branch mode, a
+decision that mode reserves for the owner is built as scaffolding and
+filed, as that mode says (the github-workflow skill, Integration-branch
+mode (opt-in)).
 
 ## Picks
 
@@ -46,9 +55,10 @@ visible there and cheap to change.
 - Record each pick in a `Picks` list in the PR body, after Not proven.
   One line per pick: the choice, the option taken, the reason in a
   clause, and what reversing it touches.
-- Before the PR exists, and for work that has no PR, keep the list in
-  the closing summary of the turn. Move it into the PR body when the PR
-  opens.
+- Before the PR exists, write each pick in the message of the commit
+  that carries it, on a line that starts `Pick:`, and build the PR
+  body's list from those lines when the PR opens. For work that has no
+  commit, keep the list in the closing summary of the turn.
 - Build a pick so that reversing it is one edit: one constant, one
   function or one flag holds it.
 - When the owner overrules a pick, change it. When the owner states the
@@ -81,7 +91,7 @@ For each question, the brief holds:
   ruling that starts from your preference is your own ruling.
 - for each option, what reversing it would touch once the work that
   follows is built on it
-- the work that waits on the answer, and the work left that does not
+- the work that waits on the answer
 - the trigger you think fires
 - where the facts are: file paths, the issue, the design record. Give
   pointers, not conclusions, because the chief of staff checks them.
@@ -93,7 +103,9 @@ attention and an idle session: assume the owner is away for hours. A
 wrong pick costs the work that is redone. Rule Escalate only when the
 second cost is clearly the larger.
 
-- Read precedent first: the repo's `AGENT.md`, the Key Decisions of the
+- Never rule Decide for an option on the floor, below, whatever
+  precedent says. When every option is on it, rule Escalate.
+- Then read precedent: the repo's `AGENT.md`, the Key Decisions of the
   design record the work is under, the thread of the issue the work is
   on, and the Picks and the owner's replies on the session's PR. A
   recorded ruling that covers the question decides it.
@@ -104,8 +116,6 @@ second cost is clearly the larger.
   one turn, or when the pick can be built that way. Say how: the one
   place that holds it, or the order of work that leaves little resting
   on it.
-- Never rule Decide for an option on the floor, below. When every
-  option is on it, rule Escalate.
 - Rule Escalate when neither precedent nor the design record favors an
   option, and a wrong pick would either redo most of the work built
   after it or need work outside the session's PR to put right.
@@ -115,8 +125,9 @@ second cost is clearly the larger.
 The verdict is one line for each question, in one of two forms:
 
 - `Decide: <option> -- <reason>`, followed by how to keep the pick cheap
-  to reverse where that applies. The agent records it as a pick and
-  continues.
+  to reverse where that applies, and by `Waits for the owner: <floor
+  action>` where the pick leaves one waiting. The agent records it as a
+  pick and continues.
 - `Escalate: <trigger> -- <the question as the owner should read it>.
   Recommend <option>: <reason>.`
 
@@ -128,19 +139,24 @@ whatever the brief argues:
 - creating, moving or exposing a secret or a credential
 - weakening a security control, or exposing a person's data
 - moving money
-- deleting or overwriting data, history, or files the session did not
-  create
+- destroying what git cannot bring back: stored data, pushed history,
+  an untracked file the session did not create, or a file outside the
+  worktree
 - a production deploy, a publish or a release
 - anything sent or posted where it cannot be withdrawn
 - an action that a hard rule of the global instruction file or an sdlc
   law reserves for the human
 
-When another option does none of these and can still be changed later,
-rule on it by The ruling. When every option does one, rule Escalate.
+An option that does none of these is ruled on like any other option;
+it is not a Decide because the others are on the floor. When every
+option does one, rule Escalate. When a Decide leaves a floor action
+waiting, name that action in the verdict: it is still the owner's, and
+the agent asks about it with the escalated questions.
 
 ## Asking the owner
 
-Ask only what the chief of staff escalated, and ask all of it in one
-message, after the work that does not depend on the answers is done. For
-each question give the trigger, the question and the recommendation from
-its verdict. The prompts skill sets the rest of the closing message.
+Ask only what the chief of staff escalated, and about a floor action a
+Decide left waiting. Ask all of it in one message, after the work that
+does not depend on the answers is done. For each question give the
+trigger, the question and the recommendation from its verdict. The
+prompts skill sets where the questions go in the closing message.

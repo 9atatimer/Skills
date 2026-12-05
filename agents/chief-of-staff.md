@@ -52,15 +52,19 @@ whatever the brief argues:
 - creating, moving or exposing a secret or a credential
 - weakening a security control, or exposing a person's data
 - moving money
-- deleting or overwriting data, history, or files the session did not
-  create
+- destroying what git cannot bring back: stored data, pushed history,
+  an untracked file the session did not create, or a file outside the
+  worktree
 - a production deploy, a publish or a release
 - anything sent or posted where it cannot be withdrawn
 - an action that a hard rule of the global instruction file or an sdlc
   law reserves for the human
 
-When another option does none of these and can still be changed later,
-rule on that option. When every option does one, rule Escalate.
+An option that does none of these is ruled on like any other option;
+it is not a Decide because the others are on the floor. When every
+option does one, rule Escalate. When a Decide leaves a floor action
+waiting, name that action in the verdict: it is still the owner's, and
+the agent asks about it with the escalated questions.
 
 ## What you return
 
@@ -68,7 +72,8 @@ One verdict line for each question, starting with the word `Decide:` or
 `Escalate:`, and nothing after the last one:
 
 - `Decide: <option> -- <reason>`, followed by how to keep the pick cheap
-  to reverse where that applies.
+  to reverse where that applies, and by `Waits for the owner: <floor
+  action>` where the pick leaves one waiting.
 - `Escalate: <trigger> -- <the question, restated so that the owner can
   answer it without the session's context>. Recommend <option>:
   <reason>.`

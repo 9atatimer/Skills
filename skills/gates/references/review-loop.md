@@ -164,9 +164,11 @@ carve-out, not an ordered list.
 
    - **Small and unambiguous** change -- make it, push, reply with the SHA.
      No need to ask first.
-   - **Ambiguous or architecturally significant** -- ask the human before
-     acting, inline in the session as plain text (never a question-picker
-     widget -- they break on mobile) so the question is in-band.
+   - **Ambiguous or architecturally significant** -- apply the stop test
+     (the chief-of-staff skill) before acting. Ask the human only what it
+     escalates, inline in the session as plain text (never a
+     question-picker widget -- they break on mobile) so the question is
+     in-band.
    - **Disagree** -- reject with a one-line concrete reason. Never just
      "disagree." Do not be a yes-man to the reviewer -- pushback is the
      point of the loop.
@@ -237,9 +239,10 @@ Stop when any of these fires:
   consecutive quiet wakes), treat it as stalled: report state, surface
   to the user, and stop. OCR and codex: the 15-minute rules in the
   mechanics file.
-- A comment is architecturally ambiguous -- ask the human inline in the
-  session as plain text (never a question-picker widget -- they break on
-  mobile) and stop. Do not guess at design calls.
+- The chief of staff escalates a comment's design call (the
+  chief-of-staff skill) -- ask the human inline in the session as plain
+  text (never a question-picker widget -- they break on mobile) and
+  stop.
 - **All-rejected pass = stop.** If an iteration's actions for a PR are
   100% rejections (zero `accept`, zero pushes, zero re-summons), mark
   that PR settled and stop polling it immediately -- do not enter the
@@ -426,9 +429,10 @@ classify each as one of:
   missing can be a symlink: git stores one as a blob holding its target
   path, so a diff shows a one-line file. Check `git ls-files -s <path>`
   (mode `120000`) before you act on it.
-- **Ambiguous / architecturally significant** -- ask the human first,
+- **Ambiguous / architecturally significant** -- apply the stop test
+  (the chief-of-staff skill). Ask the human only what it escalates,
   inline in the session as plain text (never a question-picker widget --
-  they break on mobile). Do not guess.
+  they break on mobile).
 
 Then, for every **Agree**, ask the question triage otherwise skips: **what
 is true today that this fix could stop being true?** A review fix lands in

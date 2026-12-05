@@ -54,7 +54,10 @@ last saw it. Include only the sections that have an entry:
 - **Needs your review**: PRs waiting for the owner's review.
 - **Needs /land**: PRs ready for the owner to land.
 - **Run**: the one `!` command, if any.
-- **Open Qs**: the one short line.
+- **Questions**: each question the chief-of-staff skill lets through
+  (Asking the owner), with its trigger, the question and your
+  recommendation.
+- **Open Qs**: the one short line of issues.
 
 List a PR only after checking it on GitHub that turn; omit it if merged,
 closed, or already `/land`ed.
