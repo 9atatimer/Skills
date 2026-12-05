@@ -100,7 +100,8 @@ Contents:
 
 ## When to stop and ask
 
-Stop and ask the owner only for these:
+Take a question about one of these to the chief of staff (the
+chief-of-staff skill), and ask the owner only what it escalates:
 
 - a credential or an infrastructure apply
 - anything that touches prod
@@ -108,7 +109,7 @@ Stop and ask the owner only for these:
 - a security defect in something already shipped
 - work blocked on a `needs-owner` issue, with nothing else left to build
 
-Everything else the agent decides or scaffolds, and continues. This list
+The agent decides or scaffolds everything else, and continues. This list
 grants no new authority: the rules on deploys, secrets and review still
 apply.
 
