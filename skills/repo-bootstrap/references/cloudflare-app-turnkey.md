@@ -216,16 +216,38 @@ named; copy it from there, do not rebuild it.
   piped from `op read` into `gh secret set -R <o>/<r>`, with the source
   reference from the credential registry's sections named here:
   - `GH_PAT_NAATM_PACKAGES_RO` (the fleet-wide section of that name);
-    without it `gate`'s install fails 403.
+    without it `gate`'s install fails 401 or 403. pnpm checks every
+    lockfile entry's registry metadata before it installs, even under
+    `--filter`, so one `@nine-at-a-time-media/*` package anywhere in the
+    lockfile needs it in every job that installs (pnpm 12.18, 9atatimer/g1n1
+    PR#226: `401 Unauthorized` on `npm.pkg.github.com`).
   - `CI_MAGIC_OP_SA_TOKEN` (the ci.magic row of Service accounts);
     without it ci.magic posts a green skip that judges nothing, and the
-    landing bot accepts it.
+    landing bot accepts it. Add the repo to `EXPECTED_REPO_HOLDERS` in
+    `ops/credentials/rotations/ci-magic.conf` in the same change.
+  - `ADHERENCE_OP_SA_TOKEN` (the "Adherence gate callers" row of Service
+    accounts), when the repo calls `adherence.yml`; without it the judge
+    passes and logs "the judged checks are coverage", so no judged
+    finding ever blocks. Add the repo to `EXPECTED_REPO_HOLDERS` in the
+    infra repo's `ops/credentials/rotations/adherence.conf` in the same
+    change: the rotation script stops on a holder the config does not
+    name.
   - OCR on Demand: tds-utils `bin/seed-ocr-review` sets
     `OLLAMA_GATEWAY_OP_SA_TOKEN` and its variables (the registry's
     Ollama Gateway section lists the holders; add the repo there).
   On an organization repo, a secret the org already holds needs the
   repo added to its repository list instead.
-  Evidence: `gh secret list -R <o>/<r>` names each one.
+  Evidence: every name this prints, except `GITHUB_TOKEN`, is in
+  `gh secret list -R <o>/<r>`, in the org secrets the repo reads
+  (`gh api repos/<o>/<r>/actions/organization-secrets`), or in an
+  Environment's list:
+
+  ```bash
+  grep -ho 'secrets\.[A-Z0-9_]*' .github/workflows/*.yml | sort -u
+  ```
+
+  A missing secret often fails nothing, so run the comparison; a green
+  run is no evidence.
 
 After the session, with no laptop:
 
