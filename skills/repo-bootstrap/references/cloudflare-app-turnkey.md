@@ -52,7 +52,8 @@ plan counts or app-specific steps.
 
 ## Before anything: the owner's first acts
 
-These need no laptop and no `op`; ask for them together, at the start.
+These need no laptop and no `op`, except the vaults, which the agent
+makes in the first `op` prompt; ask for the rest together, at the start.
 
 - **Create the repo** from the template (owner-phone or owner-laptop).
   Evidence: `gh repo view <o>/<r> --json visibility,templateRepository`.
@@ -69,8 +70,9 @@ These need no laptop and no `op`; ask for them together, at the start.
   asking first), named `Infra-Svc-<App>-Nonprod` and
   `Infra-Svc-<App>-Prod`:
   `op vault create <name> --description '<what it serves>' --format json | jq '{id,name}'`.
-  The `id` is the vault's UUID. The app service account's mint is the
-  proof that a service account can open it. The UUIDs come first
+  The `id` is the vault's UUID. The CLI has no service-account access
+  setting; the app service account's mint is the proof that one can
+  open the vault. The UUIDs come first
   because every later step names them, and because the server's service
   account can gain a vault only by a re-mint (The owner's laptop
   session), so both vaults must exist before that one re-mint.
@@ -336,5 +338,5 @@ is the next one to hand over. The evidence that needs no secret and no
 - the AUDs: the placeholder check on each tier root
 - the deploys: `gh run list --workflow <deploy workflow>`
 
-The vaults and items need `op` and so the owner at the laptop: read
-them only in the laptop session, field labels only.
+The vaults and items need `op`, so the owner approves each prompt at the
+laptop: read them only in the laptop session, field labels only.

@@ -26,15 +26,14 @@ description: "Provisioning a new app repository, made from the fleet template, e
   is no phone approval. List the session's acts in dependency order
   before it starts, hand them over one `!` line at a time, and read each
   one's evidence before the next (the infra-credentials skill, What an
-  agent may and may not do). Everything else -- approvals, vault
-  creation on 1password.com, the server's applies, PRs -- runs without
-  the laptop.
+  agent may and may not do). Everything else -- approvals, the
+  server's applies, PRs -- runs without the laptop.
 - **Check from evidence, never from memory.** A step is done when its
   proof has been read. When you pick up a bootstrap someone else
   started, establish where it stands from the same evidence before you
   hand over anything.
 - **A resource that exists only in a README does not exist.** The owner
-  creates the repo and the vaults; never invent a UUID or an id. Leave
+  creates the repo and the agent the vaults; never invent a UUID or an id. Leave
   it a named input that refuses to plan while unset.
 
 ## Decide the facts first
@@ -59,7 +58,7 @@ places and renaming later touches all of them.
   plausible in a plan.
 - Who passes the Access gate: enumerated addresses, never a domain. The
   owner's own address is the default.
-- The vault names, one headless vault per tier, so the owner can make
+- The vault names, one headless vault per tier, so the agent can make
   them before anything else.
 
 ## Order
