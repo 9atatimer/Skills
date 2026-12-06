@@ -168,6 +168,17 @@ each open one is a trap until it closes. The ones that recur:
   on a repository variable (`DEPLOY_ENABLED`), so merging the app's PR
   deploys nothing. Set it only after the Access apply, the bound AUDs
   and the Environment secrets.
+- **A credential only the owner's laptop can read.** A deploy, runtime
+  or smoketest credential minted into a personal vault (`Development`)
+  is read by the owner's `op` alone, so that path can never run from
+  CI, and moving it later is a second change in both repos. Mint each
+  into its tier's CI vault from the first apply; the owner reads it
+  there too.
+- **A missing secret that fails nothing.** ci.magic posts a green skip,
+  the adherence judge reports coverage, and an install from a lockfile
+  with no private package passes; each degrades silently. Prove the
+  per-repo secrets against the workflows (the turnkey reference, the
+  owner's laptop session), never from a green run.
 - **A scanner red on a transitive dependency.** Raise the version with a
   scoped `pnpm.overrides` entry for the vulnerable range and a comment
   naming the advisory; never lower the scanner's threshold.
