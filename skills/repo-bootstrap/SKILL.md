@@ -70,9 +70,12 @@ whole checklist from "new project X on <zone>" to green preview and prod
 deploys, with who acts and the evidence for each step. In outline:
 
 - **Owner's first acts, any device:** create the repo from the
-  template, add the bot as a collaborator with push (the agent accepts
-  the invitation as the bot), and make the tier vaults. Without the
-  grant the bot gets 404 on the repo and can neither push nor open a PR.
+  template, and add the bot as a collaborator with push (the agent
+  accepts the invitation as the bot). Without the grant the bot gets 404
+  on the repo and can neither push nor open a PR.
+- **The agent makes the tier vaults** with `op vault create` on the
+  laptop, without asking first: it reads no secret, and the owner's
+  approval of the `op` prompt is the consent.
 - **Infra repo, three PRs, in order.** A new plan/apply server workflow
   must be on `main` and deployed before any `atlantis.yaml` on `main`
   names it, and the server reads its project list from `main`, so a
