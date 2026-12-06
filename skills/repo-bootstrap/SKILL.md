@@ -172,7 +172,7 @@ each open one is a trap until it closes. The ones that recur:
   or smoketest credential minted into a personal vault (`Development`)
   is read by the owner's `op` alone, so that path can never run from
   CI, and moving it later is a second change in both repos. Mint each
-  into its tier's CI vault from the first apply; the owner reads it
+  into the tier's headless vault from the first apply; the owner reads it
   there too.
 - **A missing secret that fails nothing.** ci.magic posts a green skip,
   the adherence judge reports coverage, and an install from a lockfile
