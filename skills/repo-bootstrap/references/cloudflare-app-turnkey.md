@@ -23,12 +23,14 @@ Contents:
 - **agent**: writes both repos' changes, opens the PRs and acts on
   GitHub as the bot (through `asbot` on a laptop session that runs as the
   owner), posts `atlantis plan` and `atlantis apply -p <project>` where
-  the infra repo's `AGENT.md` allows it, reads every piece of evidence.
+  the infra repo's `AGENT.md` allows it, reads every piece of evidence,
+  and makes the tier vaults with `op vault create` (the owner approves
+  the `op` prompt; no secret is read).
   Never a bare `atlantis apply`, which applies every planned project.
 - **server**: the infra repo's plan/apply server (the Terraform Tower),
   which applies a served root on a mergeable PR when it is told to.
 - **owner-phone**: an act the owner can do from any device: approve a
-  PR, make a vault on 1password.com, grant a collaborator in the GitHub
+  PR, grant a collaborator in the GitHub
   web UI, retire a service account, dispatch a workflow.
 - **owner-laptop**: an act that raises an `op` prompt or needs the
   owner's own GitHub token on the laptop. Every one of them goes in the
@@ -50,7 +52,8 @@ plan counts or app-specific steps.
 
 ## Before anything: the owner's first acts
 
-These need no laptop and no `op`; ask for them together, at the start.
+These need no laptop and no `op`, except the vaults, which the agent
+makes in the first `op` prompt; ask for the rest together, at the start.
 
 - **Create the repo** from the template (owner-phone or owner-laptop).
   Evidence: `gh repo view <o>/<r> --json visibility,templateRepository`.
@@ -63,12 +66,13 @@ These need no laptop and no `op`; ask for them together, at the start.
   repos/<o>/<r>/collaborators/9atatimer-bot/permission --jq .permission`
   reads `write` or `admin`. Without it the bot reads 404 on the repo and
   can neither push nor open a PR.
-- **Make one headless vault per tier** (owner-phone), named
-  `Infra-Svc-<App>-Nonprod` and `Infra-Svc-<App>-Prod`, with
-  service-account access allowed (a setting chosen at creation). The
-  vault's UUID is the 26-character id after `/vaults/details/` in its
-  1password.com URL, or `op vault get <name> --format json | jq -r .id`
-  on the laptop. The owner hands the agent both UUIDs. They come first
+- **Make one headless vault per tier** (agent, on the laptop, without
+  asking first), named `Infra-Svc-<App>-Nonprod` and
+  `Infra-Svc-<App>-Prod`:
+  `op vault create <name> --description '<what it serves>' --format json | jq '{id,name}'`.
+  The `id` is the vault's UUID. The CLI has no service-account access
+  setting; the app service account's mint is the proof that one can
+  open the vault. The UUIDs come first
   because every later step names them, and because the server's service
   account can gain a vault only by a re-mint (The owner's laptop
   session), so both vaults must exist before that one re-mint.
@@ -334,5 +338,5 @@ is the next one to hand over. The evidence that needs no secret and no
 - the AUDs: the placeholder check on each tier root
 - the deploys: `gh run list --workflow <deploy workflow>`
 
-The vaults and items need `op` and so the owner at the laptop: read
-them only in the laptop session, field labels only.
+The vaults and items need `op`, so the owner approves each prompt at the
+laptop: read them only in the laptop session, field labels only.

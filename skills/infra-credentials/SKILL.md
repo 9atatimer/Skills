@@ -49,8 +49,8 @@ description: "Provisioning and governing the credentials infrastructure needs: t
   own service accounts; a nonprod SA has no grant on the prod vault.
   The consumer varies only the vault reference, so which tier's
   credential you get is decided by which vault you read.
-- Vaults, service accounts and grants are made by a human. Terraform
-  cannot create them, and an SA's vaults and grants cannot change after
+- Terraform cannot create vaults or service accounts: the agent makes
+  vaults, a human mints service accounts. An SA's vaults and grants cannot change after
   creation: a wrong grant or a new vault means a new SA, minted from its
   amended spec, and a holder that reads the token only at start is
   restarted. Make every new vault first, so one mint covers them.
@@ -280,6 +280,7 @@ unregistered, not unused: find its consumer before deleting it (Rotation).
 | read names, UUIDs, IDs, titles, `op://` paths | read a value into the transcript |
 | verify a token read-only against the provider's verify endpoint | mint, seed, rotate, or delete |
 | write workflow wiring, `.env.op` references, the registry | widen an SA's grant to make a job pass |
+| `op vault create`, unasked | grant a vault by hand |
 | diagnose from the step header (`***` present, blank empty) | approve a deployment or look for a route around a gate |
 
 The human runs every mint, seed, revoke and delete. When an agent

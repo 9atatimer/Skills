@@ -26,15 +26,14 @@ description: "Provisioning a new app repository, made from the fleet template, e
   is no phone approval. List the session's acts in dependency order
   before it starts, hand them over one `!` line at a time, and read each
   one's evidence before the next (the infra-credentials skill, What an
-  agent may and may not do). Everything else -- approvals, vault
-  creation on 1password.com, the server's applies, PRs -- runs without
-  the laptop.
+  agent may and may not do). Everything else -- approvals, the
+  server's applies, PRs -- runs without the laptop.
 - **Check from evidence, never from memory.** A step is done when its
   proof has been read. When you pick up a bootstrap someone else
   started, establish where it stands from the same evidence before you
   hand over anything.
 - **A resource that exists only in a README does not exist.** The owner
-  creates the repo and the vaults; never invent a UUID or an id. Leave
+  creates the repo and the agent the vaults; never invent a UUID or an id. Leave
   it a named input that refuses to plan while unset.
 
 ## Decide the facts first
@@ -59,7 +58,7 @@ places and renaming later touches all of them.
   plausible in a plan.
 - Who passes the Access gate: enumerated addresses, never a domain. The
   owner's own address is the default.
-- The vault names, one headless vault per tier, so the owner can make
+- The vault names, one headless vault per tier, so the agent can make
   them before anything else.
 
 ## Order
@@ -70,9 +69,12 @@ whole checklist from "new project X on <zone>" to green preview and prod
 deploys, with who acts and the evidence for each step. In outline:
 
 - **Owner's first acts, any device:** create the repo from the
-  template, add the bot as a collaborator with push (the agent accepts
-  the invitation as the bot), and make the tier vaults. Without the
-  grant the bot gets 404 on the repo and can neither push nor open a PR.
+  template, and add the bot as a collaborator with push (the agent
+  accepts the invitation as the bot). Without the grant the bot gets 404
+  on the repo and can neither push nor open a PR.
+- **The agent makes the tier vaults** with `op vault create` on the
+  laptop, without asking first: it reads no secret, and the owner's
+  approval of the `op` prompt is the consent.
 - **Infra repo, three PRs, in order.** A new plan/apply server workflow
   must be on `main` and deployed before any `atlantis.yaml` on `main`
   names it, and the server reads its project list from `main`, so a
