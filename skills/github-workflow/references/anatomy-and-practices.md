@@ -99,7 +99,10 @@ defect twice and fix it twice.
 
 When you pick an issue up, or resume work on one you set aside, fetch
 the default branch and search its merged PRs for the same symptom before
-you commit. Then re-derive the fix from the current design. The
+you commit, and list the open PRs that name the issue (`gh pr list
+--state open --search '<n>'`): one may already carry the owner's ruling
+(2026-12-06: a fix taken from a comment shipped while the ruling's PR sat
+open, and the two collided live). Then re-derive the fix from the current design. The
 issue proves what is broken; it does not say what to build, even when a
 comment on it sounds authoritative and even when you wrote that comment.
 
