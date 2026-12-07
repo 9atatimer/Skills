@@ -1,6 +1,6 @@
 ---
 name: markdown
-description: "Writing or surgically editing Markdown files, especially design docs: ASCII-only rules (straight quotes, -- not em dash, -> not arrows), stable AST structure, markdown-editor MCP workflow. ASCII output rules apply to all newly written or edited prose, in any file type; they do not mandate churn in untouched existing content."
+description: "Writing or surgically editing Markdown files, especially design docs: ASCII-only rules (straight quotes, -- not em dash, -> not arrows), stable AST structure, structural edits with ast-mcp. ASCII output rules apply to all newly written or edited prose, in any file type; they do not mandate churn in untouched existing content."
 ---
 
 # Markdown Editing Skills
@@ -82,53 +82,43 @@ than reading the whole file. The outline costs a fraction of the file,
 and most tasks need one or two sections. A skill's `SKILL.md` is the
 exception: read it whole, once per session (the sdlc skill).
 
-## Surgical Editing with markdown-editor MCP
+## Surgical Editing with ast-mcp
 
-### When to use markdown-editor
+ast-mcp edits one node of a Markdown or HTML file without reading or
+rewriting the rest. A node is one block, such as a heading, a paragraph,
+a list, a table or a code block; `update_section` (Markdown only) also
+replaces a heading together with every block beneath it.
 
-- Single small change to one section in a large file
-- Structural operations (move, reorder sections)
-- When you need to preserve exact formatting elsewhere in file
+### When to use ast-mcp
 
-### When to use write_file instead
+- One or a few changes in a large file. Find the node with
+  `get_outline`, read it with `read_node`, then replace it with
+  `update_node`, or replace a heading and every block beneath it with
+  `update_section`.
+- Adding or removing a node: `insert_node` before or after an anchor
+  node, `delete_node`. To move a node, delete it and insert its content
+  at the new anchor.
 
-- Multiple scattered changes across a small/medium file (<300 lines)
-- Rewriting more than ~30% of the file
-- When section IDs keep changing and causing lookup failures
+### When to use a text-replacement tool instead
 
-### Tool workflow
+- Several scattered changes in a small or medium file (under about 300
+  lines), or a rewrite of more than about 30% of the file.
+- YAML frontmatter: the outline has no node for it.
+- Any edit after which `git diff` shows changes outside the node you
+  addressed (see AST editors rewrite what you did not touch).
+- The ast-mcp tools are not connected.
 
-- **list_sections** -- Get current section IDs and structure
-- **get_section** -- Fetch content of section you want to edit
-- **update_section** -- Replace section content (preserves subsections by default)
+### update_section replaces one section
 
-Section IDs regenerate after each edit, so re-run `list_sections` if you need to make another edit.
-
-### update_section behavior
-
-- Replaces the section's content entirely
-- Preserves child sections (subsections) unless you include them in your replacement
-- The `content` parameter should include the heading line (e.g., `## My Section\n\nBody text...`)
-
-### insert_section behavior
-
-- `position` parameter is the section index (0-based), not line number
-- `heading` parameter is just the title text, not the full markdown heading
-- Tool auto-adjusts heading level to match context
-- Often creates duplicate/empty sections -- verify with `list_sections` after
-
-### delete_section behavior
-
-- Deletes the section and all its subsections by default
-- Use `preserve_subsections: true` to keep children (moves them up)
-
-### Common pitfalls
-
-- **Stale section IDs**: IDs change after every edit; always re-fetch
-- **Quote escaping**: If your content has quotes, the JSON escaping can cause match failures
-- **Position confusion**: `insert_section` position is section index, not line number
-- **Empty sections**: Tool sometimes creates empty duplicate headings; clean up with `delete_section`
-- **No frontmatter access**: markdown-editor cannot edit YAML frontmatter; use your file-editing tool (e.g. the Filesystem MCP server's `edit_file`) for that
+`update_section` replaces the addressed heading's range, from the
+heading to the next heading of the same or shallower depth, with your
+content as given. Subsections are part of that range: restate every
+subsection you want to keep, because one you leave out is deleted. A
+heading of the same or shallower depth inside your content becomes a new
+section; it does not replace the section that follows, so the file ends
+up with two. Rewrite two adjacent sections with two calls, or with
+`update_section` on the first and `update_node` on the second's body
+blocks.
 
 ### AST editors rewrite what you did not touch
 
@@ -157,8 +147,8 @@ Before editing a Markdown file:
 - Check for smart quotes: `perl -CSD -ne 'print "$.: $_" if /[\x{2018}\x{2019}\x{201C}\x{201D}]/' file.md`
 - If found, convert them first: `perl -CSD -i -pe 's/[\x{201C}\x{201D}]/"/g; s/[\x{2018}\x{2019}]/\x27/g' file.md`
 - Decide: surgical edit or full rewrite?
-- If surgical: use markdown-editor workflow above
-- If rewrite: read file, modify in response, write_file
+- If surgical: use the ast-mcp workflow above
+- If rewrite: read the file and write it whole with your file-writing tool
 
 ## Design doc conventions
 
@@ -173,27 +163,3 @@ For project design docs:
   as soon as the target is edited
 - Cite `AGENT.md`, not `CLAUDE.md`: `CLAUDE.md` is a symlink, and review
   bots that do not resolve symlinks flag the reference as broken
-
-## Future enhancements (TODO)
-
-Notes on potential improvements to the markdown-editor MCP server:
-
-### Code block editing
-
-The underlying AST library (`markdown-it-py`) parses code blocks as distinct `Token` objects with type `fence`. However, the MCP tool's section model operates purely on heading boundaries, treating content between headings as opaque text.
-
-**Enhancement idea**: Expose code blocks as editable sub-elements within sections, allowing surgical edits to code snippets without replacing entire section content.
-
-### Frontmatter support
-
-YAML frontmatter is not accessible via markdown-editor -- it only operates on heading-based sections.
-
-**Enhancement idea**: Add `get_frontmatter` / `update_frontmatter` tools to read and modify YAML frontmatter directly.
-
-### AST-level operations
-
-The `ast_utils.py` module in the MCP server may already expose lower-level AST access. Worth investigating for:
-
-- Querying specific token types (lists, links, images)
-- Fine-grained content manipulation below section level
-- Structural validation beyond heading hierarchy
