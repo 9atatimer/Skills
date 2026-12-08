@@ -27,13 +27,10 @@ description: "Writing or modifying TypeScript/Vue/Nuxt: toolchain and style conv
     `--fail-if-no-match`, or a renamed package turns it silently green.
   - Install any pnpm 11 or later on `PATH` (Homebrew on a laptop, the
     npm registry in CI). It runs the version that `packageManager` pins,
-    under `pnpm --dir <repo>` too. Never use
-    Corepack and never run `corepack enable`: its shim serves every
-    project on that Node from a machine-wide cache, and for pnpm 12 it
-    fetches only a wrapper that downloads the program itself. A `pnpm`
-    under `~/.nvm/versions/node/*/bin` is a Corepack shim that shadows
-    the pin (an install fails with `ERR_PNPM_LOCKFILE_BREAKING_CHANGE`);
-    remove it with `corepack disable pnpm` under that Node.
+    under `pnpm --dir <repo>` too. Never use Corepack and never run
+    `corepack enable`: it serves every project on that Node from a
+    machine-wide cache, and for pnpm 12 it fetches only a wrapper that
+    downloads the program itself.
   - pnpm 12 records the pinned pnpm, with a sha512 for each platform
     executable, in the first YAML document of `pnpm-lock.yaml`, and
     checks those bytes against the npm registry signature before it runs

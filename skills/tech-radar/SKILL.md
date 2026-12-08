@@ -131,7 +131,7 @@ proposal makes the choice reviewable, the landing keeps the file honest.
 | **Star/wildcard imports** | Obscure provenance; break static analysis. |
 | **Reassigning global `IFS` in Bash** | Fragile, surprising; see the style-bash skill. |
 | **Make / Makefiles** | Obsolete build tooling with no place in a modern Node/Python stack. Use npm scripts, `scripts/*.sh`, or the project task runner (`localdev`, `gadmin`). Delete any Makefile on sight, and replace `make` invocations in docs with the equivalent command. |
-| **Corepack** | A machine-wide shim and cache that serves every project on one Node version; for pnpm 12 it fetches only a wrapper, so its hash check does not cover the program that runs; Node stopped shipping it in 25. pnpm runs its own pinned version (see the pnpm row). |
+| **Corepack** | A machine-wide launcher and cache that serves every project on one Node version; for pnpm 12 it fetches only a wrapper, so its hash check does not cover the program that runs; Node stopped shipping it in 25. pnpm runs its own pinned version (see the pnpm row). |
 | **Secrets committed to the repo or pasted into GitHub UI** | Manage in 1Password, inject at runtime. |
 | **Speculative abstractions / frameworks beyond the design** | Build only what the design specifies. |
 
