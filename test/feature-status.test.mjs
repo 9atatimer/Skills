@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -455,6 +455,102 @@ test("CLI: I/O errors exit 2 with one message and no stack trace", () => {
     const r = spawnSync(process.execPath, [lone, data, "--out", join(dir, "p.html")], { encoding: "utf8" });
     check(r, /cannot read template/);
     assert.equal(existsSync(join(dir, "p.html")), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---- review round 2: surface naming, n/a on a driven surface, atomic write, symlinks
+
+test("with several surfaces a driving test must name its surface, and the name must be listed", () => {
+  const rows = { verdicts: { "2D": "delivered", "3D": "untested" } };
+  const m = text(single({ ...rows, evidence: [{ ...drives, surface: "2D" }, drives, lower] }, { surfaces: two }));
+  assert.match(m, /r1.*test "a".*names no surface/);
+  const bad = text(single({ ...rows, evidence: [{ ...drives, surface: "VR" }, { ...drives, surface: "2D" }, lower] }, { surfaces: two }));
+  assert.match(bad, /r1.*surface "VR" is not in surfaces/);
+  assert.match(text(single({ verdict: "delivered", evidence: [{ ...drives, surface: "VR" }] }, { surfaces: ["2D"] })), /r1.*surface "VR" is not in surfaces/);
+  assert.deepEqual(validate(single({ verdict: "delivered", evidence: [drives] }, { surfaces: ["2D"] })), []);
+});
+
+test("n/a is refused on a surface that a test drives", () => {
+  const d2 = { ...drives, surface: "2D" };
+  const bad = single({ verdicts: { "2D": "n/a", "3D": "absent" }, evidence: [d2, issue], note: "by design" }, { surfaces: two });
+  assert.match(text(bad), /r1.*2D.*n\/a, but a test drives this surface/);
+  assert.match(text(single({ verdict: "n/a", evidence: [drives], note: "x" })), /r1.*n\/a, but a test drives/);
+  const ok = single({ verdicts: { "2D": "delivered", "3D": "n/a" }, evidence: [d2], note: "by design" }, { surfaces: two });
+  assert.deepEqual(validate(ok), []);
+});
+
+test("CLI: --out may not be the data file, the previous file or the template; nothing is written", () => {
+  const dir = scratch();
+  try {
+    const data = join(dir, "d.json");
+    const prev = join(dir, "p.json");
+    writeFileSync(data, readFileSync(join(FIX, "example.json")));
+    writeFileSync(prev, readFileSync(join(FIX, "previous.json")));
+    const before = readFileSync(data, "utf8");
+    let r = run([data, "--out", data]);
+    assert.equal(r.status, 2, r.stderr);
+    assert.equal(readFileSync(data, "utf8"), before);
+    r = run([data, "--out", prev, "--previous", prev]);
+    assert.equal(r.status, 2, r.stderr);
+    assert.equal(readFileSync(prev, "utf8"), readFileSync(join(FIX, "previous.json"), "utf8"));
+    const link = join(dir, "link.json");
+    symlinkSync(data, link);
+    assert.equal(run([data, "--out", link]).status, 2);
+    assert.equal(readFileSync(data, "utf8"), before);
+    const copy = join(dir, "copy");
+    mkdirSync(copy);
+    writeFileSync(join(copy, "render.mjs"), readFileSync(SCRIPT));
+    writeFileSync(join(copy, "template.html"), TEMPLATE);
+    const r3 = spawnSync(process.execPath, [join(copy, "render.mjs"), data, "--out", join(copy, "template.html")], { encoding: "utf8" });
+    assert.equal(r3.status, 2, r3.stderr);
+    assert.equal(readFileSync(join(copy, "template.html"), "utf8"), TEMPLATE);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: a failed write leaves no partial page and no temporary file", () => {
+  const dir = scratch();
+  try {
+    const out = join(dir, "page.html");
+    writeFileSync(out, "OLD");
+    mkdirSync(join(dir, "blocked"));
+    // rename onto a non-empty directory fails after the temporary file is written
+    writeFileSync(join(dir, "blocked", "x"), "x");
+    const r = run([join(FIX, "example.json"), "--out", join(dir, "blocked")]);
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /cannot write/);
+    assert.deepEqual(readdirSync(dir).sort(), ["blocked", "page.html"]);
+    assert.equal(readFileSync(out, "utf8"), "OLD");
+    assert.equal(run([join(FIX, "example.json"), "--out", out]).status, 0);
+    assert.match(readFileSync(out, "utf8"), /Example Trader/);
+    assert.deepEqual(readdirSync(dir).sort(), ["blocked", "page.html"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: runs through a symlinked directory", () => {
+  const dir = scratch();
+  try {
+    const real = join(dir, "real");
+    mkdirSync(real);
+    writeFileSync(join(real, "render.mjs"), readFileSync(SCRIPT));
+    writeFileSync(join(real, "template.html"), TEMPLATE);
+    const link = join(dir, "link");
+    symlinkSync(real, link);
+    const out = join(dir, "page.html");
+    const r = spawnSync(process.execPath, [join(link, "render.mjs"), join(FIX, "example.json"), "--out", out], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(out, "utf8"), /Example Trader/);
+    const skillLink = join(dir, "skill");
+    symlinkSync(join(REPO, "skills/feature-status"), skillLink);
+    const out2 = join(dir, "page2.html");
+    const r2 = spawnSync(process.execPath, [join(skillLink, "render.mjs"), join(FIX, "example.json"), "--out", out2], { encoding: "utf8" });
+    assert.equal(r2.status, 0, r2.stderr);
+    assert.ok(existsSync(out2));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
