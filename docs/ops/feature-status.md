@@ -38,7 +38,11 @@ node skills/feature-status/render.mjs <data.json> --out <page.html> [--previous 
 - Exit 0: the page is written.
 - Exit 1: the data is invalid. Every problem is printed, one per line,
   and nothing is written.
-- Exit 2: a usage error (a missing argument, an unreadable file).
+- Exit 2: a usage error or an I/O error (a missing argument, an
+  unreadable data, previous or template file, an output path that cannot
+  be written). One message, no stack trace.
+- A note on stderr (`note: ...`) with exit 0: `--previous` has other
+  surfaces or no row id in common with the data.
 - The script never fetches anything, and the page needs no network and
   no script.
 

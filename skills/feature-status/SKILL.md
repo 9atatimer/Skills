@@ -24,6 +24,7 @@ about evidence at the chart's commit, never about effort or intent.
 | `delivered` (green) | a user can do it, and a test does it the way a user does | at least one passing test that drives the user surface |
 | `untested` (yellow) | the code does it, but only lower-level tests show it | at least one passing test, none of which drives the user surface |
 | `absent` (red) | a user cannot do it | the issue that tracks it |
+| `n/a` (grey) | the feature is not offered on that surface by design | a `note` on the row that says why |
 
 - **The user surface** is what a user touches: the screens and keys of an
   app, the commands of a CLI, the requests of an API. A test drives it
@@ -34,10 +35,19 @@ about evidence at the chart's commit, never about effort or intent.
   instead of pressing the key) still drives the surface when it starts
   from the real screen and asserts what the screen shows. Say so in the
   row's note.
+- **A test counts for the surface it names.** With two or more surfaces,
+  every driving test names its `surface`; a driving test with no
+  `surface` counts only on a chart with at most one surface. The script
+  also refuses `untested` or `absent` on a surface that a test drives.
+- **`n/a` is not a gap.** Use it only for a surface where the design
+  leaves the feature out, never for a feature that is merely missing
+  there. It is not counted in the totals.
 - **Never round up.** When the evidence is in doubt, the verdict is the
   lower one. A row a sub-agent marked green on unit tests alone is yellow.
 - **A row with no evidence cannot be green or yellow.** `render.mjs`
   refuses the file; fix the data, never the check.
+- **List first the evidence the verdict rests on.** Other tests and
+  issues may follow it.
 
 ---
 
@@ -69,11 +79,15 @@ a verdict per surface. Do not split one feature into two rows.
   once; a test that is skipped, pending or failing is not evidence. Note
   a known flaky test in the row and keep the verdict it earns when it
   passes.
-- **Fan out on a large project.** Give one cheaper sub-agent each domain,
-  with this skill's verdict table and the instruction to report, per row,
-  the test file, the test name, and whether it drives the user surface.
-  Then have one verifier re-check every green claim against the table
-  before you render. A sub-agent's report is unverified until checked.
+- **Fan out on a large project.** Where the harness offers sub-agents,
+  give each domain to a cheaper one, with this skill's verdict table and
+  the instruction to report, per row, the test file, the test name, and
+  whether it drives the user surface. Then re-check every green claim
+  yourself or with one verifier before you render. A sub-agent's report
+  is unverified until checked.
+- **Record the suite run.** Fill the data file's `suite` object (the
+  command, and the passed, failed and skipped counts) from the full run
+  the verdicts rest on; the page shows it beside the commit.
 - **Red rows link their issue.** A gap with no issue gets one filed first
   (the github-workflow skill); the chart never holds the only record of a
   missing feature.
@@ -86,15 +100,21 @@ a verdict per surface. Do not split one feature into two rows.
   Read it before writing or editing a data file.
 - **Render with the script:** `node <skill dir>/render.mjs <data.json>
   --out <page.html> [--previous <older data.json>]`. It validates the
-  data against the verdict table, computes every total, and writes one
-  self-contained page from `template.html`. It exits non-zero with a
-  message per invalid row.
+  data against the verdict table, counts each row once per surface, and
+  writes one self-contained page from `template.html`. It exits non-zero
+  with a message per invalid row.
+- **The script checks shape and evidence rules only.** Whether a cited
+  test passes, and whether it really drives the user surface, are your
+  reading of the test; the script cannot judge them.
 - **Never count by hand or edit the page.** The totals, the bar and the
   "was absent" marks come from the script. A change is a change to the
   data file, then a re-render.
 - **`--previous`** marks each row whose verdict moved since the older
   snapshot ("was absent", "was untested"), so the reader sees what the
-  work between the two release points delivered.
+  work between the two release points delivered. The older file is
+  checked for shape only, because its evidence cannot be redone. When it
+  has other surfaces or no matching row ids, the script says so on
+  stderr and still renders.
 
 ---
 
@@ -106,8 +126,8 @@ a verdict per surface. Do not split one feature into two rows.
   project is a new pair of files with a new date and label. This keeps
   the chart from becoming a status line that goes stale (the sdlc skill,
   law 4): each page is true of its commit forever.
-- Put the files in the repo, under `docs/status/`, and open the page with
-  `open <file>`. Never a hosted artifact.
+- Put the files in the repo, under `docs/status/`, and open the page in a
+  browser. Never a hosted artifact.
 
 ---
 
@@ -121,6 +141,9 @@ a verdict per surface. Do not split one feature into two rows.
 ---
 
 ## Related
+
+- `docs/ops/feature-status.md` in the Skills repo -- the runbook for
+  whoever revises this skill, its schema or `render.mjs`
 
 - the design skill -- the Behaviors tables the rows come from
 - the testing skill -- what makes a test drive the user surface
