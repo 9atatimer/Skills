@@ -144,7 +144,6 @@ a verdict per surface. Do not split one feature into two rows.
 
 - `docs/ops/feature-status.md` in the Skills repo -- the runbook for
   whoever revises this skill, its schema or `render.mjs`
-
 - the design skill -- the Behaviors tables the rows come from
 - the testing skill -- what makes a test drive the user surface
 - the retrospective skill -- the phase that usually asks for a new snapshot
