@@ -148,9 +148,8 @@ each open one is a trap until it closes. The ones that recur:
   not tracked, so a fresh clone has none; and `core.hooksPath` is shared
   repo config while its directory is per worktree, so a new worktree
   names a directory that is missing, and git runs no hook and says
-  nothing. pnpm reads `packageManager` from the current directory, so
-  `pnpm --dir <wt> install` run from another repo uses that repo's pnpm
-  and generates nothing; install from inside the worktree. Do the Local
+  nothing. pnpm 11 or later runs the worktree's pinned pnpm, from inside
+  the worktree and under `pnpm --dir <wt> install` alike. Do the Local
   hooks rung before the first commit in each checkout and worktree, and
   prove it; a template that ships a check for it (a `check-hooks`
   script) is better than a sentence (the gates skill, Git Hook
