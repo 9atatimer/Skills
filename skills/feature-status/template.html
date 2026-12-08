@@ -56,6 +56,7 @@ td.s, th.s { width: 110px; }
 .pill.g { color: var(--green); background: var(--green-bg); }
 .pill.y { color: var(--yellow); background: var(--yellow-bg); }
 .pill.r { color: var(--red); background: var(--red-bg); }
+.pill.n { color: var(--muted); background: var(--line); }
 .was { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
 .src, .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
 td.e { font-size: 13px; }
@@ -80,6 +81,7 @@ td.e code { font-size: 12px; overflow-wrap: anywhere; }
   <li><b>Delivered and smoketested</b> -- a user can do it, and a passing test does it the way a user does.</li>
   <li><b>Present, not smoketested</b> -- the code does it, but only lower-level tests show it.</li>
   <li><b>Absent</b> -- a user cannot do it; the issue that tracks it is the evidence.</li>
+  <li><b>n/a</b> -- the feature is not offered on that surface by design; the row's note says why. It is not counted.</li>
 </ul>
 
 {{groups}}

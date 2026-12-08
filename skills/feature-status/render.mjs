@@ -3,14 +3,19 @@
 // write one self-contained page from template.html (the feature-status
 // skill). Pure functions are exported for the tests; the CLI only does I/O.
 // It never fetches anything.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const VERDICTS = ["delivered", "untested", "absent"];
+const VERDICTS = ["delivered", "untested", "absent", "n/a"];
 const URL_RE = /^https?:\/\/[^\s"'<>]+$/;
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isStr = (v) => typeof v === "string" && v.trim() !== "";
+const isCount = (v) => Number.isInteger(v) && v >= 0;
+// A note is one string or an array of strings, one line each.
+const noteLines = (n) => (typeof n === "string" ? [n] : Array.isArray(n) ? n : []);
+const noteOk = (n) => typeof n === "string" || (Array.isArray(n) && n.every((l) => typeof l === "string"));
+const hasNote = (n) => noteOk(n) && noteLines(n).some((l) => l.trim() !== "");
 
 function surfaceList(data) {
   return Array.isArray(data.surfaces) && data.surfaces.length > 0 ? data.surfaces : [null];
@@ -44,7 +49,7 @@ function checkEvidence(ev, where, out) {
   }
 }
 
-function checkRow(row, surfaces, named, ids, out) {
+function checkRow(row, surfaces, named, ids, out, shapeOnly) {
   const id = isObj(row) && isStr(row.id) ? row.id : null;
   if (!isObj(row)) return out.push("a row is not an object");
   if (id === null) out.push("a row has no id");
@@ -52,9 +57,12 @@ function checkRow(row, surfaces, named, ids, out) {
   else ids.add(id);
   const where = `row ${id ?? "(no id)"}`;
   if (!isStr(row.feature)) out.push(`${where}: needs a feature`);
+  if ("note" in row && !noteOk(row.note)) out.push(`${where}: note must be a string or an array of strings`);
   const ev = Array.isArray(row.evidence) ? row.evidence : null;
-  if (ev === null) out.push(`${where}: evidence must be an array`);
-  else ev.forEach((e) => checkEvidence(e, where, out));
+  if (!shapeOnly) {
+    if (ev === null) out.push(`${where}: evidence must be an array`);
+    else ev.forEach((e) => checkEvidence(e, where, out));
+  }
 
   const hasOne = "verdict" in row;
   const hasMany = "verdicts" in row;
@@ -79,14 +87,19 @@ function checkRow(row, surfaces, named, ids, out) {
       out.push(`${where}${on}: unknown verdict ${JSON.stringify(v)}`);
       continue;
     }
+    if (shapeOnly) continue;
     const list = ev || [];
-    if (v === "delivered" && !list.some((e) => drivesOn(e, s, surfaces))) {
+    const drives = list.some((e) => drivesOn(e, s, surfaces));
+    if (v === "n/a" && !hasNote(row.note)) out.push(`${where}${on}: n/a needs a note that says why`);
+    if (v === "delivered" && !drives) {
       const hint = surfaces.length > 1 ? ` (a test names its surface with "surface")` : "";
       out.push(`${where}${on}: delivered needs a test that drives the user surface${hint}`);
     }
     if (v === "untested" && !list.some((e) => isObj(e) && e.kind === "test")) {
       out.push(`${where}${on}: untested needs a test in evidence`);
     }
+    if (v === "untested" && drives) out.push(`${where}${on}: untested, but a test drives this surface; the verdict is delivered`);
+    if (v === "absent" && drives) out.push(`${where}${on}: absent, but a test drives this surface`);
     if (v === "absent" && !list.some((e) => isObj(e) && e.kind === "issue")) {
       out.push(`${where}${on}: absent needs an issue in evidence`);
     }
@@ -94,7 +107,9 @@ function checkRow(row, surfaces, named, ids, out) {
 }
 
 // One message per problem; an empty list means the data may be rendered.
-export function validate(data) {
+// shapeOnly checks the schema, ids and verdict names but not the evidence
+// rules: an older snapshot cannot be re-evidenced after the fact.
+export function validate(data, { shapeOnly = false } = {}) {
   const out = [];
   if (!isObj(data)) return ["the data file is not a JSON object"];
   if (data.schema !== "feature-status/1") out.push(`schema must be "feature-status/1"`);
@@ -109,6 +124,17 @@ export function validate(data) {
     });
   }
   if ("surfaces" in data && (!Array.isArray(data.surfaces) || !data.surfaces.every(isStr))) out.push("surfaces must be an array of names");
+  else if (Array.isArray(data.surfaces)) {
+    for (const n of new Set(data.surfaces.filter((n, i) => data.surfaces.indexOf(n) !== i))) out.push(`surfaces: duplicate name "${n}"`);
+  }
+  if ("suite" in data) {
+    const su = data.suite;
+    if (!isObj(su)) out.push("suite must be an object");
+    else {
+      if (!isStr(su.command)) out.push("suite.command is required");
+      for (const k of ["passed", "failed", "skipped"]) if (!isCount(su[k])) out.push(`suite.${k} must be a whole number, 0 or more`);
+    }
+  }
   if (!Array.isArray(data.groups)) {
     out.push("groups must be an array");
     return out;
@@ -120,8 +146,9 @@ export function validate(data) {
     if (!isObj(g)) return out.push(`groups[${i}] is not an object`);
     if (!isStr(g.name)) out.push(`groups[${i}] needs a name`);
     if (!Array.isArray(g.rows)) return out.push(`group ${g.name ?? i}: rows must be an array`);
-    g.rows.forEach((row) => checkRow(row, surfaces, named, ids, out));
+    g.rows.forEach((row) => checkRow(row, surfaces, named, ids, out, shapeOnly));
   });
+  if (ids.size === 0 && !data.groups.some((g) => isObj(g) && Array.isArray(g.rows) && g.rows.length > 0)) out.push("the file has no rows");
   return out;
 }
 
@@ -132,7 +159,7 @@ function eachCell(data, fn) {
 
 // Counts of row x surface cells, per verdict.
 export function totals(data) {
-  const t = { delivered: 0, untested: 0, absent: 0 };
+  const t = { delivered: 0, untested: 0, absent: 0 }; // n/a is not counted
   eachCell(data, (_row, _s, v) => { if (v in t) t[v]++; });
   return t;
 }
@@ -152,7 +179,11 @@ export function diff(data, previous) {
   return moved;
 }
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+// Escapes markup and writes every character above 0x7E as &#N; so the page is ASCII.
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+    .replace(/[^\x00-\x7e]/gu, (c) => `&#${c.codePointAt(0)};`);
 const safe = (u) => (typeof u === "string" && URL_RE.test(u) ? u : null);
 const link = (url, inner) => (safe(url) ? `<a href="${esc(url)}">${inner}</a>` : inner);
 
@@ -160,6 +191,7 @@ const PILL = {
   delivered: ["g", "Delivered"],
   untested: ["y", "Untested"],
   absent: ["r", "Absent"],
+  "n/a": ["n", "n/a"],
 };
 
 function pill(v, was) {
@@ -182,7 +214,7 @@ function rowHtml(row, data, moved) {
   const surfaces = surfaceList(data);
   const cells = surfaces.map((s) => pill(verdictOn(row, s, surfaces), moved.get(cellKey(row.id, s)))).join("");
   const src = row.source ? `<div class="src">${esc(row.source)}</div>` : "";
-  const note = row.note ? `<div class="note">${esc(row.note)}</div>` : "";
+  const note = noteLines(row.note).filter((l) => l.trim() !== "").map((l) => `<div class="note">${esc(l)}</div>`).join("");
   const ev = row.evidence.map((e) => evidenceHtml(e, data)).join("");
   return `<tr>${cells}<td class="f">${esc(row.feature)}${src}${note}</td><td class="e">${ev}</td></tr>`;
 }
@@ -206,7 +238,9 @@ function stampHtml(data) {
   const commit = repo ? link(`${repo}/commit/${encodeURIComponent(data.commit)}`, sha) : sha;
   const refs = (data.refs || []).map((r) => link(r.url, esc(r.label)));
   const covers = refs.length ? `; covers ${refs.join(", ")}` : "";
-  return `As of <b>${esc(data.asOf)}</b>, commit ${commit}${covers}.`;
+  const su = data.suite;
+  const suite = su ? ` Suite <code>${esc(su.command)}</code>: ${su.passed} passed, ${su.failed} failed, ${su.skipped} skipped.` : "";
+  return `As of <b>${esc(data.asOf)}</b>, commit ${commit}${covers}.${suite}`;
 }
 
 // Fill template.html's {{placeholders}} from the data. Static HTML: the page
@@ -230,6 +264,18 @@ export function render(data, template, previous = null) {
     groups: data.groups.map((g) => groupHtml(g, data, moved)).join("\n"),
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in parts ? parts[k] : m));
+}
+
+// Reasons an older snapshot may not compare cleanly with the data; the page
+// is still rendered, so these are notes and not refusals.
+export function previousNotes(data, previous) {
+  const notes = [];
+  const a = JSON.stringify(data.surfaces ?? []);
+  const b = JSON.stringify(previous.surfaces ?? []);
+  if (a !== b) notes.push(`previous surfaces ${b} differ from ${a}; cells match by surface name, so some rows may show no change marks`);
+  const ids = new Set(data.groups.flatMap((g) => g.rows.map((r) => r.id)));
+  if (!previous.groups.some((g) => g.rows.some((r) => ids.has(r.id)))) notes.push("previous shares no row id with the data; nothing is marked as moved");
+  return notes;
 }
 
 function usage(msg) {
@@ -274,16 +320,36 @@ export function main(argv) {
   if (cur.invalid) problems.push(cur.invalid);
   else problems.push(...validate(cur.data));
   if (prev.invalid) problems.push(prev.invalid);
-  else if (prev.data) problems.push(...validate(prev.data).map((m) => `previous: ${m}`));
+  else if (prev.data) problems.push(...validate(prev.data, { shapeOnly: true }).map((m) => `previous: ${m}`));
   if (problems.length) {
     process.stderr.write(problems.map((m) => `${m}\n`).join(""));
     return 1;
   }
-  const template = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "template.html"), "utf8");
-  writeFileSync(args.out, render(cur.data, template, prev.data));
+  const tpl = join(dirname(fileURLToPath(import.meta.url)), "template.html");
+  let template;
+  try {
+    template = readFileSync(tpl, "utf8");
+  } catch (e) {
+    return usage(`cannot read template ${tpl}: ${e.code || e.message}`);
+  }
+  if (prev.data) for (const n of previousNotes(cur.data, prev.data)) process.stderr.write(`note: ${n}\n`);
+  const page = render(cur.data, template, prev.data);
+  try {
+    writeFileSync(args.out, page);
+  } catch (e) {
+    return usage(`cannot write ${args.out}: ${e.code || e.message}`);
+  }
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Compare real paths: a symlinked directory (macOS /tmp) must still run the CLI.
+const isMain = () => {
+  try {
+    return pathToFileURL(realpathSync(process.argv[1])).href === pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
+  } catch {
+    return false;
+  }
+};
+if (process.argv[1] && isMain()) {
   process.exitCode = main(process.argv.slice(2));
 }
