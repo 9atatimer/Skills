@@ -3,8 +3,8 @@
 // write one self-contained page from template.html (the feature-status
 // skill). Pure functions are exported for the tests; the CLI only does I/O.
 // It never fetches anything.
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const VERDICTS = ["delivered", "untested", "absent", "n/a"];
@@ -35,12 +35,18 @@ function drivesOn(ev, surface, surfaces) {
   return surfaces.length === 1 && !ev.surface;
 }
 
-function checkEvidence(ev, where, out) {
+function checkEvidence(ev, where, out, surfaces, named) {
   if (!isObj(ev)) return out.push(`${where}: evidence entry is not an object`);
   if (ev.kind === "test") {
     if (!isStr(ev.path)) out.push(`${where}: test evidence needs a path`);
     if (!isStr(ev.name)) out.push(`${where}: test evidence needs a name`);
     if (typeof ev.drivesSurface !== "boolean") out.push(`${where}: test evidence needs drivesSurface true or false`);
+    if (named && ev.drivesSurface === true && surfaces.length > 1 && !isStr(ev.surface)) {
+      out.push(`${where}: test ${JSON.stringify(ev.name)} drives a surface but names no surface; name one of ${surfaces.join(", ")}`);
+    }
+    if (named && "surface" in ev && isStr(ev.surface) && !surfaces.includes(ev.surface)) {
+      out.push(`${where}: surface ${JSON.stringify(ev.surface)} is not in surfaces`);
+    }
   } else if (ev.kind === "issue") {
     if (!isStr(ev.label)) out.push(`${where}: issue evidence needs a label`);
     if (!isStr(ev.url) || !URL_RE.test(ev.url)) out.push(`${where}: issue evidence needs an http(s) url`);
@@ -61,7 +67,7 @@ function checkRow(row, surfaces, named, ids, out, shapeOnly) {
   const ev = Array.isArray(row.evidence) ? row.evidence : null;
   if (!shapeOnly) {
     if (ev === null) out.push(`${where}: evidence must be an array`);
-    else ev.forEach((e) => checkEvidence(e, where, out));
+    else ev.forEach((e) => checkEvidence(e, where, out, surfaces, named));
   }
 
   const hasOne = "verdict" in row;
@@ -91,6 +97,7 @@ function checkRow(row, surfaces, named, ids, out, shapeOnly) {
     const list = ev || [];
     const drives = list.some((e) => drivesOn(e, s, surfaces));
     if (v === "n/a" && !hasNote(row.note)) out.push(`${where}${on}: n/a needs a note that says why`);
+    if (v === "n/a" && drives) out.push(`${where}${on}: n/a, but a test drives this surface`);
     if (v === "delivered" && !drives) {
       const hint = surfaces.length > 1 ? ` (a test names its surface with "surface")` : "";
       out.push(`${where}${on}: delivered needs a test that drives the user surface${hint}`);
@@ -283,6 +290,19 @@ function usage(msg) {
   return 2;
 }
 
+// The real path of a file that may not exist yet: its directory's real path plus its name.
+function realTarget(file) {
+  try {
+    return realpathSync(file);
+  } catch {
+    try {
+      return join(realpathSync(dirname(resolve(file))), basename(file));
+    } catch {
+      return resolve(file);
+    }
+  }
+}
+
 function readJson(file, what) {
   let text;
   try {
@@ -311,6 +331,13 @@ export function main(argv) {
   if (args.file === null) return usage("a data file is required");
   if (args.out === null) return usage("--out is required");
 
+  const tpl = join(dirname(fileURLToPath(import.meta.url)), "template.html");
+  const target = realTarget(args.out);
+  const inputs = [[args.file, "the data file"], [args.previous, "the previous file"], [tpl, "the template"]];
+  for (const [f, what] of inputs) {
+    if (f && realTarget(f) === target) return usage(`--out ${args.out} is ${what}; refusing to overwrite it`);
+  }
+
   const cur = readJson(args.file, "data file");
   if (cur.usage) return usage(cur.usage);
   const prev = args.previous ? readJson(args.previous, "previous file") : { data: null };
@@ -325,7 +352,6 @@ export function main(argv) {
     process.stderr.write(problems.map((m) => `${m}\n`).join(""));
     return 1;
   }
-  const tpl = join(dirname(fileURLToPath(import.meta.url)), "template.html");
   let template;
   try {
     template = readFileSync(tpl, "utf8");
@@ -334,9 +360,13 @@ export function main(argv) {
   }
   if (prev.data) for (const n of previousNotes(cur.data, prev.data)) process.stderr.write(`note: ${n}\n`);
   const page = render(cur.data, template, prev.data);
+  // Write beside --out and rename into place: a failed write leaves no partial page.
+  const tmp = join(dirname(target), `.${basename(target)}.${process.pid}.tmp`);
   try {
-    writeFileSync(args.out, page);
+    writeFileSync(tmp, page, { flag: "wx" });
+    renameSync(tmp, target);
   } catch (e) {
+    try { unlinkSync(tmp); } catch { /* never written */ }
     return usage(`cannot write ${args.out}: ${e.code || e.message}`);
   }
   return 0;
