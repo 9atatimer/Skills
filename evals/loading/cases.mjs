@@ -272,4 +272,28 @@ export const CASES = [
     "File a GitHub issue for the bug I found in passing.", // github-workflow
     "Turn the owner's rough idea into a statement of work and user stories.", // concept
   ]),
+  ...yes("feature-status", [
+    "What features does this project have working today? Give me a status chart.",
+    "Make a green/yellow/red chart of which features are done.",
+    "Build a feature matrix for the 2D and 3D front-ends showing what is delivered.",
+    "Refresh the feature status chart now that PR#232 landed.",
+    "Which features are built but not smoketested?",
+    "Give me a release-point snapshot of what a user can do today and the test that proves each.",
+    "Show done versus not-done for every feature in the design records.",
+    "Compare the feature status now with last week's chart and mark what moved.",
+    "Produce a dated HTML page listing every feature with its evidence.",
+    "I need to see the gaps at a glance: which features are absent, which are untested?",
+  ]),
+  ...no("feature-status", [
+    "Write the as-built record for the component we just deployed.", // as-built
+    "Draw the layer graph for this repo.", // architecture-views
+    "Walk the frozen design against the shipped code and cut drift issues.", // retrospective
+    "Add a task to the plan for the missing loan feature.", // todo-plan
+    "Cut a release and write the release notes.", // release
+    "Write a failing test for the new trade rule first.", // testing
+    "Chart monthly revenue as a bar chart with a legend.", // built-in dataviz
+    "Which skill documents the runtime topology of this service?", // architecture-views
+    "Prune the finished tasks out of TODO_PLAN.md.", // todo-plan
+    "Record the lessons from the feature that landed in the retrospective.", // retrospective
+  ]),
 ];
