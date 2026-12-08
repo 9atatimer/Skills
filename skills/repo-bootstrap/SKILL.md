@@ -148,12 +148,11 @@ each open one is a trap until it closes. The ones that recur:
   not tracked, so a fresh clone has none; and `core.hooksPath` is shared
   repo config while its directory is per worktree, so a new worktree
   names a directory that is missing, and git runs no hook and says
-  nothing. pnpm 11 or later runs the worktree's pinned pnpm under
-  `pnpm --dir <wt> install` too. A Corepack shim ignores `--dir` and runs
-  another version, whose install fails and generates no hooks; never
-  use Corepack (the
-  style-typescript skill, Toolchain). Do the Local
-  hooks rung before the first commit in each checkout and worktree, and
+  nothing. pnpm 11 or later runs the worktree's pinned pnpm, from inside
+  the worktree and under `pnpm --dir <wt> install` alike. A Corepack
+  shim ahead of it on `PATH` runs its own cached version instead, so the
+  install fails and generates no hooks; remove the shim (the
+  style-typescript skill, Toolchain). Do the Local hooks rung before the first commit in each checkout and worktree, and
   prove it; a template that ships a check for it (a `check-hooks`
   script) is better than a sentence (the gates skill, Git Hook
   Discipline).

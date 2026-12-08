@@ -25,16 +25,16 @@ description: "Writing or modifying TypeScript/Vue/Nuxt: toolchain and style conv
   - `pnpm --filter <pkg>` exits 0 when nothing matches (`npm -w` exits
     1). A script a workflow or deploy depends on adds
     `--fail-if-no-match`, or a renamed package turns it silently green.
-  - Any pnpm 11 or later on `PATH` starts the work (Homebrew on a
-    laptop, the npm registry in CI), and it runs the version that
-    `packageManager` pins, under `pnpm --dir <repo>` too. Never use
+  - Install any pnpm 11 or later on `PATH` (Homebrew on a laptop, the
+    npm registry in CI). It runs the version that `packageManager` pins,
+    under `pnpm --dir <repo>` too. Never use
     Corepack and never run `corepack enable`: its shim serves every
     project on that Node from a machine-wide cache, and for pnpm 12 it
     fetches only a wrapper that downloads the program itself. A `pnpm`
     under `~/.nvm/versions/node/*/bin` is a Corepack shim that shadows
     the pin (an install fails with `ERR_PNPM_LOCKFILE_BREAKING_CHANGE`);
     remove it with `corepack disable pnpm` under that Node.
-  - pnpm records the pinned pnpm, with a sha512 for each platform
+  - pnpm 12 records the pinned pnpm, with a sha512 for each platform
     executable, in the first YAML document of `pnpm-lock.yaml`, and
     checks those bytes against the npm registry signature before it runs
     the pinned version. A mismatch stops the install with
