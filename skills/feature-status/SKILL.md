@@ -38,7 +38,9 @@ about evidence at the chart's commit, never about effort or intent.
 - **A test counts for the surface it names.** With two or more surfaces,
   every driving test names its `surface`; a driving test with no
   `surface` counts only on a chart with at most one surface. The script
-  also refuses `untested` or `absent` on a surface that a test drives.
+  refuses a driving test with no `surface` when there are two or more
+  surfaces, refuses a test `surface` that is not in `surfaces`, and
+  refuses `untested`, `absent` or `n/a` on a surface that a test drives.
 - **`n/a` is not a gap.** Use it only for a surface where the design
   leaves the feature out, never for a feature that is merely missing
   there. It is not counted in the totals.
@@ -102,7 +104,10 @@ a verdict per surface. Do not split one feature into two rows.
   --out <page.html> [--previous <older data.json>]`. It validates the
   data against the verdict table, counts each row once per surface, and
   writes one self-contained page from `template.html`. It exits non-zero
-  with a message per invalid row.
+  with a message per invalid row, and exits 2 without writing when
+  `--out` resolves to the data file, the `--previous` file or the
+  template. It writes the page to a temporary file beside `--out` and
+  renames it into place, so a failed write leaves no partial page.
 - **The script checks shape and evidence rules only.** Whether a cited
   test passes, and whether it really drives the user surface, are your
   reading of the test; the script cannot judge them.

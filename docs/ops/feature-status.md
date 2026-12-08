@@ -40,7 +40,10 @@ node skills/feature-status/render.mjs <data.json> --out <page.html> [--previous 
   and nothing is written.
 - Exit 2: a usage error or an I/O error (a missing argument, an
   unreadable data, previous or template file, an output path that cannot
-  be written). One message, no stack trace.
+  be written, an `--out` that resolves to the data file, the `--previous`
+  file or the template). One message, no stack trace; nothing is written.
+- The page is written to a temporary file beside `--out` and renamed into
+  place, so a failed write leaves no partial page under the `--out` name.
 - A note on stderr (`note: ...`) with exit 0: `--previous` has other
   surfaces or no row id in common with the data.
 - The script never fetches anything, and the page needs no network and

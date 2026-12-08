@@ -103,17 +103,27 @@ counted in the totals. Every other verdict counts once per row and surface.
 - A `delivered` verdict on a surface with no `test` evidence that has
   `drivesSurface: true` for that surface. A driving test with no
   `surface` counts only when `surfaces` has at most one entry.
+- A `test` evidence item with `drivesSurface: true` and no `surface`,
+  when `surfaces` has two or more entries.
+- A `test` evidence item whose `surface` is not in `surfaces`, when
+  `surfaces` is listed.
 - An `untested` verdict with no `test` evidence, or when a test drives
   that surface.
 - An `absent` verdict with no `issue` evidence, or when a test drives
   that surface.
-- An `n/a` verdict on a row with no non-blank `note`.
+- An `n/a` verdict on a row with no non-blank `note`, or on a surface
+  that a test drives.
 - A duplicate `id`, an unknown verdict, a `verdicts` key not in
   `surfaces`, a `surfaces` name with no verdict in a row, or a duplicate
   name in `surfaces`.
 - A file with no rows, an `evidence` that is not an array, a `note` that
   is not a string or an array of strings, and a `refs`, `repoUrl` or
   issue `url` that is not http or https.
+
+The command line refuses (exit 2, nothing written) an `--out` that
+resolves to the data file, the `--previous` file or `template.html`. It
+writes the page to a temporary file beside `--out` and renames it into
+place.
 
 ## The older file for `--previous`
 
