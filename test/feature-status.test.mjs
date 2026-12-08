@@ -75,7 +75,9 @@ test("duplicate ids, unknown verdicts and surface mismatches are refused", () =>
   const missing = single({ verdicts: { "2D": "absent" }, evidence: [issue] }, { surfaces });
   assert.match(validate(missing).join("\n"), /3D.*no verdict/);
   const both = single({ verdict: "absent", verdicts: { "2D": "absent", "3D": "absent" }, evidence: [issue] }, { surfaces });
-  assert.ok(validate(both).length > 0);
+  const bothMsgs = validate(both);
+  assert.equal(bothMsgs.length, 1);
+  assert.match(bothMsgs[0], /r1.*verdict or verdicts, not both/);
   const neither = single({ evidence: [issue] });
   assert.match(validate(neither).join("\n"), /r1.*verdict/);
 });
@@ -96,8 +98,8 @@ test("top-level and evidence fields are checked, and every problem is reported",
   assert.match(all, /url/);
   assert.match(all, /kind/);
   assert.ok(msgs.length >= 7);
-  assert.deepEqual(validate(null).length > 0, true);
-  assert.ok(validate({ schema: "feature-status/1" }).length > 0);
+  assert.deepEqual(validate(null), ["the data file is not a JSON object"]);
+  assert.deepEqual(validate({ schema: "feature-status/1" }).filter((m) => /groups/.test(m)), ["groups must be an array"]);
 });
 
 test("totals count each row on each surface", () => {
@@ -237,4 +239,223 @@ test("CLI: usage errors exit 2", () => {
   assert.equal(run([join(FIX, "example.json"), "--out"]).status, 2);
   assert.equal(run([join(FIX, "example.json"), "--out", "x.html", "--frob"]).status, 2);
   assert.equal(run([join(FIX, "missing.json"), "--out", "x.html"]).status, 2);
+});
+
+// ---- review round: refusals, n/a, notes, suite, previous, escaping, I/O
+
+const text = (data) => validate(data).join("\n");
+const two = ["2D", "3D"];
+
+test("untested is refused when a test drives that surface; absent likewise", () => {
+  assert.match(text(single({ verdict: "untested", evidence: [drives, lower] })), /r1.*untested.*drives/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue, drives] })), /r1.*absent.*drives/);
+  const d2 = { ...drives, surface: "2D" };
+  assert.deepEqual(validate(single({ verdicts: { "2D": "delivered", "3D": "untested" }, evidence: [d2, lower] }, { surfaces: two })), []);
+  assert.match(text(single({ verdicts: { "2D": "untested", "3D": "absent" }, evidence: [d2, lower, issue] }, { surfaces: two })), /2D.*untested.*drives/);
+  assert.deepEqual(validate(single({ verdicts: { "2D": "delivered", "3D": "absent" }, evidence: [d2, issue] }, { surfaces: two })), []);
+  assert.match(text(single({ verdicts: { "2D": "absent", "3D": "absent" }, evidence: [d2, issue] }, { surfaces: two })), /2D.*absent.*drives/);
+});
+
+test("with two or more surfaces a driving test with no surface counts for none", () => {
+  const m = text(single({ verdicts: { "2D": "delivered", "3D": "delivered" }, evidence: [drives] }, { surfaces: two }));
+  assert.match(m, /2D.*delivered/);
+  assert.match(m, /3D.*delivered/);
+  assert.match(m, /surface/);
+  assert.deepEqual(validate(single({ verdict: "delivered", evidence: [drives] }, { surfaces: ["2D"] })), []);
+});
+
+test("verdict is accepted with zero or one surface; verdicts needs surfaces", () => {
+  assert.deepEqual(validate(single({ verdict: "delivered", evidence: [drives] }, { surfaces: ["2D"] })), []);
+  assert.deepEqual(validate(single({ verdict: "delivered", evidence: [drives] }, { surfaces: [] })), []);
+  assert.deepEqual(validate(single({ verdicts: { "2D": "delivered" }, evidence: [{ ...drives, surface: "2D" }] }, { surfaces: ["2D"] })), []);
+  assert.match(text(single({ verdicts: { x: "absent" }, evidence: [issue] })), /r1.*verdicts needs surfaces/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { surfaces: two })), /r1.*several surfaces need verdicts/);
+});
+
+test("duplicate surface names and a file with no rows are refused", () => {
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { surfaces: ["2D", "2D"] })), /surfaces.*duplicate.*2D/);
+  const empty = single({ verdict: "absent", evidence: [issue] });
+  empty.groups = [{ name: "G", rows: [] }];
+  assert.match(text(empty), /no rows/);
+  empty.groups = [];
+  assert.match(text(empty), /no rows/);
+});
+
+test("non-http urls and a non-array evidence are refused with a precise message", () => {
+  assert.match(text(single({ verdict: "absent", evidence: [{ ...issue, url: "ftp://x.example/1" }] })), /r1: issue evidence needs an http\(s\) url/);
+  assert.match(text(single({ verdict: "absent", evidence: [{ ...issue, url: "javascript:alert(1)" }] })), /http\(s\) url/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { repoUrl: "file:///etc" })), /repoUrl must be an http\(s\) URL/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { refs: [{ label: "PR#1", url: "ssh://x" }] })), /refs\[0\] needs a label and an http\(s\) url/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { refs: "PR#1" })), /refs must be an array/);
+  assert.match(text(single({ verdict: "absent", evidence: issue })), /r1: evidence must be an array/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { surfaces: "2D" })), /surfaces must be an array of names/);
+});
+
+test("n/a needs a note, is a grey pill and is not counted", () => {
+  const ok = single({ verdicts: { "2D": "delivered", "3D": "n/a" }, evidence: [{ ...drives, surface: "2D" }], note: "3D has no shop by design." }, { surfaces: two });
+  assert.deepEqual(validate(ok), []);
+  const bare = single({ verdicts: { "2D": "delivered", "3D": "n/a" }, evidence: [{ ...drives, surface: "2D" }] }, { surfaces: two });
+  assert.match(text(bare), /r1.*3D.*n\/a needs a note/);
+  const blank = single({ verdicts: { "2D": "delivered", "3D": "n/a" }, evidence: [{ ...drives, surface: "2D" }], note: "  " }, { surfaces: two });
+  assert.match(text(blank), /n\/a needs a note/);
+  assert.deepEqual(validate(single({ verdict: "n/a", evidence: [], note: ["Not sold here.", "By design."] })), []);
+  assert.deepEqual(totals(ok), { delivered: 1, untested: 0, absent: 0 });
+  const html = render(ok, TEMPLATE, null);
+  assert.match(html, /<span class="pill n">n\/a<\/span>/);
+  assert.match(html, /<b>1<\/b>\s*Delivered/);
+  assert.match(html, /aria-label="[^"]*out of 1"/);
+  assert.match(html, /3D has no shop by design\./);
+});
+
+test("a note is a string or an array of strings, one line each", () => {
+  const html = render(single({ verdict: "absent", evidence: [issue], note: ["first <b>line</b>", "second line"] }), TEMPLATE, null);
+  assert.match(html, /<div class="note">first &lt;b&gt;line&lt;\/b&gt;<\/div>\s*<div class="note">second line<\/div>/);
+  assert.match(render(single({ verdict: "absent", evidence: [issue], note: "one line" }), TEMPLATE, null), /<div class="note">one line<\/div>/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue], note: 5 })), /r1: note must be a string or an array of strings/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue], note: ["ok", 3] })), /r1: note must be a string or an array of strings/);
+});
+
+test("suite is checked and shown in the stamp line", () => {
+  const suite = { command: "npm test", passed: 120, failed: 0, skipped: 3 };
+  const d = single({ verdict: "absent", evidence: [issue] }, { suite });
+  assert.deepEqual(validate(d), []);
+  const html = render(d, TEMPLATE, null);
+  assert.match(html, /class="stamp"[^>]*>[^]*<code>npm test<\/code>[^]*120 passed[^]*0 failed[^]*3 skipped/);
+  assert.ok(!/class="stamp"[^>]*>[^<]*passed/.test(render(single({ verdict: "absent", evidence: [issue] }), TEMPLATE, null)));
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { suite: "x" })), /suite must be an object/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { suite: { ...suite, passed: -1 } })), /suite.passed/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { suite: { ...suite, failed: 1.5 } })), /suite.failed/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { suite: { ...suite, command: "" } })), /suite.command/);
+  assert.match(text(single({ verdict: "absent", evidence: [issue] }, { suite: { command: "x" } })), /suite.passed/);
+});
+
+test("previous is checked for shape only", () => {
+  const old = single({ verdict: "absent", evidence: [] });
+  assert.match(text(old), /absent needs an issue/);
+  assert.deepEqual(validate(old, { shapeOnly: true }), []);
+  assert.match(validate(single({ verdict: "green", evidence: [] }), { shapeOnly: true }).join("\n"), /unknown verdict/);
+  const dup = single({ verdict: "absent", evidence: [] });
+  dup.groups[0].rows.push({ id: "r1", feature: "G", verdict: "absent", evidence: [] });
+  assert.match(validate(dup, { shapeOnly: true }).join("\n"), /duplicate id/);
+  const bad = single({ verdict: "absent", evidence: [] });
+  bad.schema = "x";
+  assert.match(validate(bad, { shapeOnly: true }).join("\n"), /schema/);
+});
+
+test("non-ASCII data is written as numeric character references", () => {
+  const d = single({
+    verdict: "delivered", feature: "Caf\u00e9 \u2603 \ud83d\ude80",
+    note: "n\u00f6te",
+    evidence: [{ ...drives, name: "t\u00e9st \u2014 n\u00e4me", path: "t/\u00e9.gd" }],
+  }, { commit: "abc\u00e9123", summary: "s\u00fcm" });
+  assert.deepEqual(validate(d), []);
+  const html = render(d, TEMPLATE, null);
+  assert.ok(!/[^\x09\x0a\x0d\x20-\x7e]/.test(html));
+  assert.match(html, /Caf&#233; &#9731; &#128640;/);
+  assert.match(html, /n&#246;te/);
+  assert.match(html, /t&#233;st &#8212; n&#228;me/);
+  assert.match(html, /abc&#233;123/);
+});
+
+test("a hostile commit and test path cannot break out of a link", () => {
+  const d = single({ verdict: "delivered", evidence: [{ ...drives, path: 'a"b/<c>/../d e.gd' }] },
+    { repoUrl: "https://example.com/r", commit: 'ab"onmouseover="x' });
+  const html = render(d, TEMPLATE, null);
+  assert.ok(!html.includes('"onmouseover="x'));
+  assert.ok(!html.includes('a"b'));
+  assert.ok(!html.includes("<c>"));
+  assert.match(html, /href="https:\/\/example\.com\/r\/commit\/ab%22onmouseover%3D%22x"/);
+  assert.match(html, /\/blob\/ab%22onmouseover%3D%22x\/a%22b\/%3Cc%3E\/\.\.\/d%20e\.gd"/);
+});
+
+// ---- CLI, review round
+
+test("CLI: --previous with other surfaces or no shared ids renders and says so on stderr", () => {
+  const dir = scratch();
+  try {
+    const out = join(dir, "page.html");
+    const prev = previous();
+    prev.surfaces = ["2D"];
+    for (const g of prev.groups) for (const r of g.rows) { r.verdict = r.verdicts["2D"]; delete r.verdicts; }
+    const f1 = join(dir, "p1.json");
+    writeFileSync(f1, JSON.stringify(prev));
+    let r = run([join(FIX, "example.json"), "--out", out, "--previous", f1]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /^note: .*surfaces/m);
+    assert.ok(existsSync(out));
+
+    const other = previous();
+    for (const g of other.groups) for (const row of g.rows) row.id = `old.${row.id}`;
+    const f2 = join(dir, "p2.json");
+    writeFileSync(f2, JSON.stringify(other));
+    r = run([join(FIX, "example.json"), "--out", out, "--previous", f2]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /^note: .*no row id/m);
+    assert.ok(!/was (untested|absent)/.test(readFileSync(out, "utf8")));
+
+    r = run([join(FIX, "example.json"), "--out", out, "--previous", join(FIX, "previous.json")]);
+    assert.equal(r.stderr, "");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: an old snapshot with an absent row and no issue is accepted as --previous, refused as the file", () => {
+  const dir = scratch();
+  try {
+    const old = previous();
+    old.groups[0].rows[0].verdicts = { "2D": "absent", "3D": "absent" };
+    old.groups[0].rows[0].evidence = [];
+    const f = join(dir, "old.json");
+    writeFileSync(f, JSON.stringify(old));
+    const out = join(dir, "page.html");
+    const r = run([join(FIX, "example.json"), "--out", out, "--previous", f]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(out, "utf8"), /was absent/);
+    const r2 = run([f, "--out", join(dir, "b.html")]);
+    assert.equal(r2.status, 1);
+    assert.match(r2.stderr, /absent needs an issue/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: a previous file that fails validation exits 1 with a previous: prefix", () => {
+  const dir = scratch();
+  try {
+    const bad = previous();
+    bad.schema = "feature-status/9";
+    const f = join(dir, "bad.json");
+    writeFileSync(f, JSON.stringify(bad));
+    const out = join(dir, "page.html");
+    const r = run([join(FIX, "example.json"), "--out", out, "--previous", f]);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^previous: .*schema/m);
+    assert.equal(existsSync(out), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: I/O errors exit 2 with one message and no stack trace", () => {
+  const dir = scratch();
+  try {
+    const data = join(FIX, "example.json");
+    const check = (r, re) => {
+      assert.equal(r.status, 2, r.stderr);
+      assert.match(r.stderr, re);
+      assert.ok(!/\n\s+at /.test(r.stderr), r.stderr);
+    };
+    check(run([data, "--out", join(dir, "no", "such", "page.html")]), /cannot write/);
+    check(run([data, "--out", dir]), /cannot write/);
+    check(run([data, "--out", join(dir, "p.html"), "--previous", join(dir, "gone.json")]), /cannot read previous/);
+
+    const lone = join(dir, "render.mjs");
+    writeFileSync(lone, readFileSync(SCRIPT));
+    const r = spawnSync(process.execPath, [lone, data, "--out", join(dir, "p.html")], { encoding: "utf8" });
+    check(r, /cannot read template/);
+    assert.equal(existsSync(join(dir, "p.html")), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
