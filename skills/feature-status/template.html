@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<!--
+  feature-status template (the feature-status skill). render.mjs fills the
+  double-brace placeholders: title, stamp, summary, tiles, bar, total, groups.
+  Static HTML, self-contained: no network, no web fonts, no script.
+-->
+<style>
+:root {
+  --bg: #f7f6f2; --fg: #1d1d1b; --muted: #6b6a64; --card: #ffffff; --line: #dcdad2;
+  --green: #2e7d32; --green-bg: #e3f2e1; --yellow: #8a6d00; --yellow-bg: #fff4c2;
+  --red: #b3261e; --red-bg: #fbe2df; --link: #1f5f8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --fg: #ecebe6; --muted: #a09f97; --card: #1f1f1c; --line: #34332e;
+    --green: #7fd483; --green-bg: #1d3320; --yellow: #f2d266; --yellow-bg: #3a3214;
+    --red: #ff8a80; --red-bg: #3d1c19; --link: #7fb4dd;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --fg: #ecebe6; --muted: #a09f97; --card: #1f1f1c; --line: #34332e;
+  --green: #7fd483; --green-bg: #1d3320; --yellow: #f2d266; --yellow-bg: #3a3214;
+  --red: #ff8a80; --red-bg: #3d1c19; --link: #7fb4dd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+a { color: var(--link); }
+h1 { font-size: 24px; margin: 0 0 4px; overflow-wrap: anywhere; }
+.stamp { color: var(--muted); margin: 0 0 8px; overflow-wrap: anywhere; }
+.stamp code { font-size: 13px; }
+.summary { margin: 0 0 20px; }
+.tally { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 12px; }
+.tile { flex: 1 1 160px; border-radius: 10px; padding: 12px 14px; border: 1px solid var(--line); background: var(--card); }
+.tile b { display: block; font-size: 28px; }
+.tile.g b { color: var(--green); } .tile.y b { color: var(--yellow); } .tile.r b { color: var(--red); }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 0 0 12px; background: var(--line); }
+.bar span.g { background: var(--green); } .bar span.y { background: var(--yellow); } .bar span.r { background: var(--red); }
+.legend { color: var(--muted); font-size: 13px; margin: 0 0 8px; padding: 0; list-style: none; }
+.legend li { margin: 2px 0; }
+h2 { font-size: 17px; margin: 28px 0 8px; }
+h2 .count { color: var(--muted); font-size: 13px; font-weight: 400; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { width: 100%; min-width: 560px; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.s, th.s { width: 110px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill.g { color: var(--green); background: var(--green-bg); }
+.pill.y { color: var(--yellow); background: var(--yellow-bg); }
+.pill.r { color: var(--red); background: var(--red-bg); }
+.was { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.src, .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+td.e { font-size: 13px; }
+td.e code { font-size: 12px; overflow-wrap: anywhere; }
+.ev { margin: 0 0 4px; }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+.tag.user { color: var(--green); border-color: var(--green); }
+.tag.low { color: var(--yellow); border-color: var(--yellow); }
+</style>
+</head>
+<body>
+<main>
+<h1>{{title}}</h1>
+<p class="stamp">{{stamp}}</p>
+{{summary}}
+
+<div class="tally">
+  {{tiles}}
+</div>
+<div class="bar" role="img" aria-label="Proportion of delivered, untested and absent, out of {{total}}">{{bar}}</div>
+<ul class="legend">
+  <li><b>Delivered and smoketested</b> -- a user can do it, and a passing test does it the way a user does.</li>
+  <li><b>Present, not smoketested</b> -- the code does it, but only lower-level tests show it.</li>
+  <li><b>Absent</b> -- a user cannot do it; the issue that tracks it is the evidence.</li>
+</ul>
+
+{{groups}}
+</main>
+</body>
+</html>
