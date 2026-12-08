@@ -1,0 +1,37 @@
+{
+  "schema": "feature-status/1",
+  "project": "Example Trader",
+  "label": "start",
+  "asOf": "2026-12-01",
+  "commit": "fedcba9876543210fedcba9876543210fedcba98",
+  "surfaces": ["2D", "3D"],
+  "groups": [
+    {
+      "name": "Trade",
+      "rows": [
+        {
+          "id": "trade.buy-sell",
+          "feature": "Buy and sell goods with a merchant",
+          "verdicts": { "2D": "untested", "3D": "untested" },
+          "evidence": [
+            { "kind": "test", "path": "tests/core/test_deal.gd", "name": "test_deal_totals", "drivesSurface": false }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travel",
+      "rows": [
+        {
+          "id": "travel.sail",
+          "feature": "Sail to another town",
+          "verdicts": { "2D": "absent", "3D": "delivered" },
+          "evidence": [
+            { "kind": "issue", "label": "Issue#20", "url": "https://github.com/example/example-trader/issues/20" },
+            { "kind": "test", "path": "tests/ui3d/test_dock.gd", "name": "test_walk_to_ship_and_sail", "drivesSurface": true, "surface": "3D" }
+          ]
+        }
+      ]
+    }
+  ]
+}

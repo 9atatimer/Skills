@@ -1,0 +1,71 @@
+{
+  "schema": "feature-status/1",
+  "project": "Example Trader",
+  "label": "economics",
+  "asOf": "2026-12-08",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "repoUrl": "https://github.com/example/example-trader",
+  "refs": [
+    { "label": "PR#12", "url": "https://github.com/example/example-trader/pull/12" },
+    { "label": "PR#14", "url": "https://github.com/example/example-trader/pull/14" }
+  ],
+  "summary": "Trade and money work in both front-ends; one travel feature is still missing.",
+  "surfaces": ["2D", "3D"],
+  "groups": [
+    {
+      "name": "Trade",
+      "rows": [
+        {
+          "id": "trade.buy-sell",
+          "feature": "Buy and sell goods with a merchant",
+          "source": "DESIGN.trade.md TR1",
+          "verdicts": { "2D": "delivered", "3D": "untested" },
+          "evidence": [
+            { "kind": "test", "path": "tests/ui2d/test_deal_page.gd", "name": "test_buy_two_mules", "drivesSurface": true, "surface": "2D" },
+            { "kind": "test", "path": "tests/core/test_deal.gd", "name": "test_deal_totals", "drivesSurface": false }
+          ],
+          "note": "The 3D test calls the handler directly."
+        },
+        {
+          "id": "trade.haggle",
+          "feature": "Haggle over a price",
+          "source": "DESIGN.trade.md TR4",
+          "verdicts": { "2D": "absent", "3D": "absent" },
+          "evidence": [
+            { "kind": "issue", "label": "Issue#31", "url": "https://github.com/example/example-trader/issues/31" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travel",
+      "rows": [
+        {
+          "id": "travel.sail",
+          "feature": "Sail to another town",
+          "source": "DESIGN.travel.md TV2",
+          "verdicts": { "2D": "delivered", "3D": "delivered" },
+          "evidence": [
+            { "kind": "test", "path": "tests/ui2d/test_map_page.gd", "name": "test_sail_to_port", "drivesSurface": true, "surface": "2D" },
+            { "kind": "test", "path": "tests/ui3d/test_dock.gd", "name": "test_walk_to_ship_and_sail", "drivesSurface": true, "surface": "3D" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Money",
+      "rows": [
+        {
+          "id": "money.pay-loan",
+          "feature": "Pay the loan off in full",
+          "source": "DESIGN.money.md MN3",
+          "verdicts": { "2D": "untested", "3D": "absent" },
+          "evidence": [
+            { "kind": "test", "path": "tests/core/test_loan.gd", "name": "test_pay_off", "drivesSurface": false },
+            { "kind": "issue", "label": "Issue#40", "url": "https://github.com/example/example-trader/issues/40" }
+          ]
+        }
+      ]
+    }
+  ]
+}
