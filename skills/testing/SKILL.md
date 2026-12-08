@@ -130,6 +130,12 @@ Given/When/Then test whose body you doubt.
 ### Reliability and Determinism
 
 - Tests must be **non-flaky**, **order-independent**, and **hermetic**
+- Randomness is an input. Seeding a random number generator for a test or
+  for the whole suite is a legitimate fixture, and it is how a test of
+  random behavior stays deterministic. Pin every source the code under
+  test draws from: an RNG seeded from the clock, or a second RNG beside
+  the one the test seeded, varies with each run and fails only on some
+  draws.
 - Every test must clean up all mocks, state, timers, and fixtures
 - External dependencies **must be faked** in unit tests
 
