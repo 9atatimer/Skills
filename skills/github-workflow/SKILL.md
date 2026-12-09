@@ -309,10 +309,6 @@ open PRs, comment and `/land` as the fleet's machine account
   --print-env) -- <cmd>`. When the launcher fails, the process
   substitution's exit status is lost, `op run` gets an empty env file,
   and the command runs as the owner.
-- A git command that makes a commit without `git commit` is run through
-  `asbot` too: `git merge` when it is not a fast-forward, `git revert`,
-  `git cherry-pick`, `git rebase`. Run bare, it records the owner as the
-  author, and the push then carries a commit the bot did not make.
 - When `asbot` refuses, the action does not happen. Never run the same
   command bare, as the owner. Say what refused and stop; the fix is the
   human's.
