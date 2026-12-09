@@ -32,7 +32,9 @@ Contents:
 - On the laptop the session starts under tds-utils `bin/claude-as-bot`
   (the bot's token from 1Password as `GH_TOKEN`, GitHub over HTTPS only,
   commits under the bot's name). A session already running as the owner
-  runs each GitHub command and each `git commit` through tds-utils
+  runs each GitHub command and each git command that makes a commit
+  (`git commit`, a `git merge` that is not a fast-forward, `git revert`,
+  `git cherry-pick`, `git rebase`) through tds-utils
   `bin/asbot`: `asbot <cmd> [args]`, or `asbot bash -c '<commands>'` for
   a sequence. `asbot` runs the command only after `gh api user` reports
   `9atatimer-bot`, and runs nothing otherwise.
