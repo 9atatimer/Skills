@@ -77,6 +77,7 @@ The opposite sin is just as real, and agents over-rotate here:
 * **Not every struct is an Entity / Value Object / Aggregate.** Use the pattern only when the type carries an invariant.
 * **Layers are not directories.** The tests do not care about the layout; read `references/tests-taxonomy-anatomy.md`, "1.4 Layers are not directories", before you decide to split a file into packages.
 * **Vocabulary is a means:** lead with intent and the tests.
+* **Ship the golden path first:** do not complicate or delay a release to handle rare edge cases, because working software released to users is worth more than near-perfect software held back. Decide per situation whether an edge case justifies delay; there is no brightline rule.
 
 ### 1.5 Worked example (ci-magic)
 

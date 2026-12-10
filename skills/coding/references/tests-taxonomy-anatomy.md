@@ -199,7 +199,7 @@ def main(argv: list[str]) -> int: ...
 **Defensive coding:**
 
 * Validate inputs explicitly; be very mindful of security practices
-* Handle edge cases deliberately
+* Handle common and specified edge cases deliberately; defer rare edge cases when handling them would complicate or delay releasing the golden path (Section 1.4)
 * Fail fast and fail loud with clear, actionable errors
 * Establish consistent structure for error responses across a component
 
