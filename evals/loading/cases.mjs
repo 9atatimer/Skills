@@ -296,4 +296,28 @@ export const CASES = [
     "Prune the finished tasks out of TODO_PLAN.md.", // todo-plan
     "Record the lessons from the feature that landed in the retrospective.", // retrospective
   ]),
+  ...yes("sideload-builds", [
+    "Build the debug APK and put it in the Dropbox folder so I can install it on my phone.",
+    "Add a script that delivers our Android debug build through Dropbox.",
+    "My phone refuses to install the new APK over the old one. Why?",
+    "Plan an epic for getting this game onto my Android phone as an APK.",
+    "Where should the APK delivery folder be configured for this repo?",
+    "The APK script says JAVA_HOME is not set. Fix it.",
+    "Write the runbook for building and sideloading the Android build.",
+    "How many old APK builds should the delivery script keep in Dropbox?",
+    "Sideload the latest build onto the S22U.",
+    "The phone installed yesterday's APK even though I just built a new one.",
+  ]),
+  ...no("sideload-builds", [
+    "Publish the app to the Play Store with the release key.", // release
+    "Deploy the web build to preview.", // release
+    "Tag version 2.1 and write its release notes.", // release
+    "Mint a signing credential for the store release.", // infra-credentials
+    "Add set -euo pipefail and an execution guard to tools/export.sh.", // style-bash
+    "The gate job failed on my APK script PR. Triage it.", // gates
+    "Write the Terraform for the preview Worker.", // iac
+    "Set up the Cloudflare Worker that serves the web export.", // cloudflare-hosting
+    "Open a draft PR for the export preset change.", // github-workflow
+    "Write a runbook for rotating the deploy token.", // technical-writing
+  ]),
 ];

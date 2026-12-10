@@ -167,6 +167,9 @@ reader; keep it legible to a human.
   prefix the way the consumer's installer does, and run the entry point
   from there. This holds for a package that ships only scripts.
 - No CI smoke on a platform = unsupported. Say so.
+- A debug mobile build delivered to the owner's own devices outside a
+  store (an APK through Dropbox) is not a release: the sideload-builds
+  skill owns it, and its Gotchas collect what each repo learns doing it.
 - Consumers move by pin. Never re-publish or move an installed version;
   roll forward or move the pin back. Where a merge reaches the fleet with
   no pin in between, `AGENT.md` says so.
@@ -285,4 +288,5 @@ retrospective files the check that would have caught it.
 
 - as-built (7a), architecture (Operability), gates (hooks, the gate law),
   iac and cloudflare-hosting / gcp-ops / aws-ops (stages' resources),
-  infra-credentials, lmde-dashboards (Grafana), retrospective, tech-radar
+  infra-credentials, lmde-dashboards (Grafana), retrospective, tech-radar,
+  sideload-builds (debug APKs to the owner's devices)

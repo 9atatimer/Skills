@@ -46,6 +46,7 @@ repo-bootstrap
 retrospective
 sdlc
 self-review
+sideload-builds
 style-bash
 style-python
 style-typescript
