@@ -71,11 +71,11 @@ took several minutes:
 - `retro`, the first that holds:
   - `in-progress`: a retrospective (the retrospective skill) has started
     and its PR, if it opened one, has not landed.
-  - `overdue`: an implementation this session landed with no
-    retrospective since, and a second one has landed since, or the
-    session is being wrapped up.
-  - `needed`: an implementation this session landed with no retrospective
-    since.
+  - `overdue`: `needed` holds, and either a second implementation has
+    landed with no retrospective between them, or the owner has asked to
+    wrap up the session (the wrapup skill).
+  - `needed`: an implementation this session landed and no retrospective
+    has run since that landing.
   - `recent`: a retrospective has run since the last landing.
   - `never`: nothing has landed this session and no retrospective has run.
 - `uncommitted`: the number of this session's worktrees with uncommitted
