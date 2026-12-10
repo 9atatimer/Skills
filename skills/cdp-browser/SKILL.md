@@ -44,7 +44,7 @@ cdp status [brave|cft]
   repo (`.cdp/last-browser`), else `brave`.
 - **Profile lives in the repo:** `<repo>/.cdp/<browser>/profile`. Never a
   shared user dir. Every repo uses the same tooling but has its own
-  profile, cache and browser process. `up` refuses unless `.cdp/` is
+  profile and browser process; the browser binaries are shared. `up` refuses unless `.cdp/` is
   gitignored -- the profile holds live session cookies. If the ignore is
   missing, add it to the repo's next PR; `.git/info/exclude` unblocks the
   session meanwhile.
@@ -56,7 +56,8 @@ cdp status [brave|cft]
   `.cdp/<browser>/browser.log`.
 
 Run it from anywhere inside the repo. Verify independently of MCP with
-`curl -s http://127.0.0.1:9322/json/version`.
+`curl -s http://127.0.0.1:<port>/json/version`, where `<port>` is the port
+this repo's browser uses (9322 by default).
 
 ## One browser per repo
 
@@ -97,6 +98,9 @@ global config. A global entry leaks into every other project.
   }
 }
 ```
+
+The URL's port must match the `--port` this repo's browser was started
+with (9322 unless `cdp up --port N`).
 
 Add `.cdp/` to the repo's `.gitignore` in the same change.
 
