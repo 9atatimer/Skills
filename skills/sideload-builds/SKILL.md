@@ -1,6 +1,6 @@
 ---
 name: sideload-builds
-description: "Delivering a debug build of a mobile app to the owner's own devices outside any store: an Android APK built on the laptop, signed with the machine's debug key, and dropped into a synced Dropbox folder the phone installs from. Covers the delivery script and its local config, build naming and pruning, debug signing, the runbook, the toolchain pins, the on-device check, and the gotchas collected from every repo that does it. Load when a task builds, delivers, installs or debugs a sideloaded APK, adds APK delivery to a repo, or plans an epic for one. Skip for store releases, release signing and TestFlight (release), web deploys (release, cloudflare-hosting), and CI pipelines in general (gates)."
+description: "Delivering a debug build of a mobile app to the owner's own devices outside any store: an Android APK built on the laptop, signed with the machine's debug key, and dropped into a synced Dropbox folder the phone installs from. Covers the delivery script and its local config, build naming and pruning, debug signing, the runbook, the toolchain pins, the on-device check, and the gotchas collected from every repo that does it. Load when a task builds, delivers, installs or debugs a sideloaded APK, adds APK delivery to a repo, or plans an epic for one. Skip for store releases and TestFlight (release), release keys (infra-credentials), web deploys (release, cloudflare-hosting), shell style (style-bash), and PR gates and CI (gates)."
 ---
 
 # Sideload builds
@@ -17,10 +17,9 @@ to Gotchas below in the same piece of work.
 
 ## What it is and is not
 
-- It is developer tooling: a script and a runbook at
-  `docs/ops/runbook.<app>-apk.md`, no design record and no as-built (the
-  sdlc skill, Product or tooling). The script's tests and the runbook land
-  in the PR that adds the script.
+- It is developer tooling (the sdlc skill, Product or tooling): a script
+  and its runbook at `docs/ops/<app>-apk.md`. The script's tests and the
+  runbook land in the PR that adds the script.
 - When the APK is the product on a platform the records do not grant,
   the records change first. A design or architecture record that says
   "web only" is amended through the design process, and the owner's merge
@@ -44,7 +43,8 @@ contract:
 - It reads its settings from `localdev.conf` at the repo root, which is
   gitignored; `localdev.conf.example` is committed and documents each one:
   - `<APP>_APK_DIR`, required: the Dropbox folder the phone installs from.
-  - `<APP>_APK_KEEP`, optional, default 5: how many builds to keep.
+  - `<APP>_APK_KEEP`, optional, default 5: how many builds to keep, a
+    positive integer.
   - `JAVA_HOME` and `ANDROID_HOME`, optional overrides for the JDK and
     the Android SDK.
 - It copies the APK twice: as `<app>-<version>-<sha>.apk`, with `-dirty`
@@ -54,8 +54,7 @@ contract:
 - It prunes all but the newest `<APP>_APK_KEEP` versioned builds, and
   never prunes the latest copy.
 - It fails before building, with a message that names the setting to
-  fix, when the folder, the JDK, the SDK or the export templates are
-  missing.
+  fix, when a required setting, the JDK or the SDK is missing.
 - It prints the path it delivered. The owner waits for Dropbox on the
   laptop to finish syncing before opening the file on the phone.
 - Naming and pruning have tests that need no SDK and no device.
@@ -80,11 +79,11 @@ contract:
   manager (never a downloaded installer script).
 - Whatever the build downloads is pinned and checked: the Gradle wrapper
   by `distributionSha256Sum`, an engine's export templates by a committed
-  checksum, as the repo already checks its web templates.
+  checksum.
 
 ## The runbook
 
-`docs/ops/runbook.<app>-apk.md` (the technical-writing skill sets its
+`docs/ops/<app>-apk.md` (the technical-writing skill sets its
 wording) holds, in this order:
 
 - One-time setup on the laptop: the JDK, the SDK, `localdev.conf`.
@@ -92,8 +91,7 @@ wording) holds, in this order:
 - Install on the phone: allow installs from the Dropbox app, open
   `<app>-latest.apk`, and what Android shows on a first install and on an
   update.
-- Connecting the phone to a local service, when the app needs one
-  (`adb reverse` and its ports), if the app has a backend.
+- Connecting the phone to a local service, when the app needs one.
 - Troubleshooting: each gotcha below that applies to this app.
 
 ## On the device
@@ -110,7 +108,7 @@ result as an issue when something fails, with a screenshot or the
 ## Planning it
 
 Plan sideload delivery for a repo as one epic issue with sub-issues, each
-blocked by the one before (the github-workflow skill): the records when
+blocked by the one before: the records when
 the platform is new; the build target (an export preset or a Gradle
 module) with debug signing and pinned templates; the delivery script and
 its runbook; the on-device check.
@@ -123,11 +121,9 @@ and what to do. Keep the mechanism; leave out the incident.
 - macOS `/usr/libexec/java_home` does not find Homebrew's keg-only
   `openjdk@NN`, because it is not registered with the system. Set
   `JAVA_HOME` to its prefix in `localdev.conf`.
-- Stock macOS bash is 3.2 and has no `mapfile`. Read the build list with
-  a `while read` loop so the script runs on it.
 - The phone opens the file Dropbox has synced. Opening
-  `<app>-latest.apk` before the laptop's Dropbox finishes uploading
-  installs the previous build.
+  `<app>-latest.apk` before the laptop's Dropbox finishes uploading can
+  install the previous build.
 - Debug builds allow plain HTTP only where the app's network security
   config allows it. A debug build that talks to a laptop service over
   `adb reverse` needs `127.0.0.1` and `localhost` allowed, and nothing
