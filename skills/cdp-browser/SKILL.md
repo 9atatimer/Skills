@@ -43,17 +43,32 @@ cdp status [brave|cft]
 - **Browser is an argument.** Omitted, it is the browser last used in this
   repo (`.cdp/last-browser`), else `brave`.
 - **Profile lives in the repo:** `<repo>/.cdp/<browser>/profile`. Never a
-  shared user dir. `up` refuses unless `.cdp/` is gitignored -- the profile
-  holds live session cookies.
-- **Port** defaults to 9322. `up` refuses a port held by any process other
-  than this profile's browser, so two repos cannot attach to each other's
-  logins.
+  shared user dir. Every repo uses the same tooling but has its own
+  profile, cache and browser process. `up` refuses unless `.cdp/` is
+  gitignored -- the profile holds live session cookies. If the ignore is
+  missing, add it to the repo's next PR; `.git/info/exclude` unblocks the
+  session meanwhile.
+- **Port** defaults to 9322 and is shared by every repo. `up` refuses a
+  port held by any process other than this profile's browser, so two repos
+  cannot attach to each other's logins.
 - **`up` is idempotent**; `down` sends SIGTERM (SIGKILL after 10s) and
   clears `.cdp/<browser>/browser.pid`. The browser's output is in
   `.cdp/<browser>/browser.log`.
 
 Run it from anywhere inside the repo. Verify independently of MCP with
 `curl -s http://127.0.0.1:9322/json/version`.
+
+## One browser per repo
+
+Never attach to or drive a browser whose `--user-data-dir` is outside the
+current repo: it holds another repo's logins.
+
+Before `cdp up`, check what holds the port: `curl -s
+http://127.0.0.1:<port>/json/version`, and the holder's `--user-data-dir`
+(`ps` on the process). If another repo's browser holds it, leave it alone,
+run `cdp up --port N` with a free port for this repo's own browser, and
+point this repo's `.mcp.json` entry (or script) and every `curl` check at
+N.
 
 ## Which browser
 

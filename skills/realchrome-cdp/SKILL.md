@@ -34,8 +34,11 @@ touches `.cdp/last-browser`, and `cdp` never launches real Chrome.
   on its default user-data-dir, and the human's real logins must not be
   exposed to an agent. The sandbox profile starts logged out.
 
-The port is shared with `cdp` (default 9322), so the `.mcp.json` `cdp`
-entry attaches to whichever browser is up, and `up` refuses while another
-browser holds the port. The entry's `--browserUrl` is fixed: with
+The default port (9322) is shared with `cdp` and with every other repo,
+so the `.mcp.json` `cdp` entry attaches to whichever browser is up, and
+`up` refuses while another browser holds the port. Before `up`, check the
+holder as `cdp-browser` says (One browser per repo): never drive a browser
+whose `--user-data-dir` is outside this repo; use `--port N` for this
+repo's own. The entry's `--browserUrl` is fixed: with
 `--port N`, point it (and the `curl` check) at port N, or MCP never
 attaches.
