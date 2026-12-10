@@ -69,7 +69,6 @@ task finishing, a notification) that ends still waiting on another event
 gets neither the status line nor the Actions block: only one line saying
 what it is waiting on.
 
-
 `[retro: never|recent|needed|overdue|in-progress] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: yes|no]`
 
 - `retro`, the first that holds:
