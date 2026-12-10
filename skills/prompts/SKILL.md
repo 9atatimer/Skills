@@ -62,9 +62,13 @@ last saw it. Include only the sections that have an entry:
 List a PR only after checking it on GitHub that turn; omit it if merged,
 closed, or already `/land`ed.
 
-Then the status line, last and exactly this shape, only when a value
-changed since the last one shown, or the turn ran several commands or
-took several minutes:
+Then the status line, last and exactly this shape. It tells the owner
+the session now waits for them, so it ends every turn that hands control
+back to the owner, and no other. A turn started by an event (a background
+task finishing, a notification) that ends still waiting on another event
+gets neither the status line nor the Actions block: only one line saying
+what it is waiting on.
+
 
 `[retro: never|recent|needed|overdue|in-progress] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: yes|no]`
 
