@@ -62,20 +62,37 @@ last saw it. Include only the sections that have an entry:
 List a PR only after checking it on GitHub that turn; omit it if merged,
 closed, or already `/land`ed.
 
-Then the status line, last and exactly this shape, only when a value
-changed since the last one shown, or the turn ran several commands or
-took several minutes:
+Then the status line, last and exactly this shape. It tells the owner
+the session now waits for them, so it ends every turn that hands control
+back to the owner, and no other. A turn started by an event (a background
+task finishing, a notification) that ends still waiting on another event
+gets neither the status line nor the Actions block: only one line saying
+what it is waiting on.
 
-`[retro: ok|DUE] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: OK|NO]`
+`[retro: never|recent|needed|overdue|in-progress] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: yes|no]`
 
-- `retro`: `DUE` when an implementation this session landed and no
-  retrospective (the retrospective skill) has run since; else `ok`.
+- `retro`, the first that holds:
+  - `in-progress`: a retrospective (the retrospective skill) has started
+    and its PR, if it opened one, has not landed.
+  - `overdue`: `needed` holds, and either a second implementation has
+    landed with no retrospective between them, or the owner has asked to
+    wrap up the session (the wrapup skill).
+  - `needed`: an implementation this session landed and no retrospective
+    has run since that landing.
+  - `recent`: a retrospective has run since the last landing.
+  - `never`: nothing has landed this session and no retrospective has run.
+
+  With `needed`, `overdue` or `in-progress`, name in parentheses what the
+  retrospective is for: each landing it covers, by a short name and the
+  version it shipped in, if any. Separate two or more with `;`:
+  `[retro: needed (release hardening, v0.1.0; status line)]`.
 - `uncommitted`: the number of this session's worktrees with uncommitted
   changes or unpushed commits.
 - `unfiled todos`: follow-ups this session named that have no Issue or
   `tasks/` file yet.
-- `archive`: `OK` only when the other three are `ok` or `0`; else `NO`.
+- `archive`: `yes` only when `retro` is `recent` or `never` and the
+  other two are `0`; else `no`.
 
 Report each value from what you know of the session, and check the
 worktrees (`git status`, `git log @{u}..`) before reporting `uncommitted:
-0` or `archive: OK`.
+0` or `archive: yes`.
