@@ -66,18 +66,24 @@ Then the status line, last and exactly this shape, only when a value
 changed since the last one shown, or the turn ran several commands or
 took several minutes:
 
-`[retro: recent|needed|overdue] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: yes|no]`
+`[retro: never|recent|needed|overdue|in-progress] [uncommitted: 0|N wt] [unfiled todos: 0|N] [archive: yes|no]`
 
-- `retro`: `needed` when an implementation this session landed and no
-  retrospective (the retrospective skill) has run since; `overdue` when
-  one is needed and a second implementation has landed since, or the
-  session is being wrapped up; else `recent`.
+- `retro`, the first that holds:
+  - `in-progress`: a retrospective (the retrospective skill) has started
+    and its PR, if it opened one, has not landed.
+  - `overdue`: an implementation this session landed with no
+    retrospective since, and a second one has landed since, or the
+    session is being wrapped up.
+  - `needed`: an implementation this session landed with no retrospective
+    since.
+  - `recent`: a retrospective has run since the last landing.
+  - `never`: nothing has landed this session and no retrospective has run.
 - `uncommitted`: the number of this session's worktrees with uncommitted
   changes or unpushed commits.
 - `unfiled todos`: follow-ups this session named that have no Issue or
   `tasks/` file yet.
-- `archive`: `yes` only when `retro` is `recent` and the other two are
-  `0`; else `no`.
+- `archive`: `yes` only when `retro` is `recent` or `never` and the
+  other two are `0`; else `no`.
 
 Report each value from what you know of the session, and check the
 worktrees (`git status`, `git log @{u}..`) before reporting `uncommitted:
