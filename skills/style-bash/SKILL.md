@@ -120,6 +120,9 @@ Structure every script in clear sections, in this order:
   laptop dies under a CI floor of Apple's `/bin/bash` 3.2 the first time
   the array is empty. Expand with `${arr[@]+"${arr[@]}"}` (tds-utils
   PR#467).
+- **Bash 3.2 has no `mapfile` or `readarray`.** A script that must run on
+  stock macOS `/bin/bash` reads lines with `while IFS= read -r line; do
+  ...; done < <(cmd)`.
 
 ## Testing and Verification
 - Document in commit messages whether scripts were executed or only statically inspected

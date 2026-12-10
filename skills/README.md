@@ -51,6 +51,10 @@ Zero Trust organization with the WARP client: device profiles, the split
 tunnel and fallback domains, private hostname routes, and running
 Tailscale beside WARP.
 
+`sideload-builds` hangs under `release`: a debug APK delivered to the
+owner's own devices through Dropbox, outside any store, with the gotchas
+every repo that does it has collected.
+
 The laptop has two platform skills of its own. `lmde-daemons` carries a
 long-lived LMDE service under launchd: supervision, the Keychain as a
 daemon's runtime copy of a vault credential, never raising a dialog
