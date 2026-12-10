@@ -78,6 +78,11 @@ took several minutes:
     has run since that landing.
   - `recent`: a retrospective has run since the last landing.
   - `never`: nothing has landed this session and no retrospective has run.
+
+  With `needed`, `overdue` or `in-progress`, name in parentheses what the
+  retrospective is for: each landing it covers, by a short name and the
+  version it shipped in, if any. Separate two or more with `;`:
+  `[retro: needed (release hardening, v0.1.0; status line)]`.
 - `uncommitted`: the number of this session's worktrees with uncommitted
   changes or unpushed commits.
 - `unfiled todos`: follow-ups this session named that have no Issue or
