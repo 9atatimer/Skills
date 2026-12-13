@@ -12,6 +12,7 @@ Contents:
 - Branches
 - Who approves a merge
 - Merging a topic PR
+- Running a topic through a runner agent
 - Keeping up with the default branch
 - Decisions that are the owner's
 - When to stop and ask
@@ -67,6 +68,12 @@ Contents:
 - Wait for checks with `gh pr checks <pr> --watch`, which follows every
   check on the PR head. Do not collect run IDs once and watch them: a check
   that starts after the list was taken is missed.
+- A landing bot may build a topic PR on its own and post its verdict as a
+  status. The status is posted once: rerunning the bot's failed build
+  does not change it. When the failure is in code the topic does not
+  touch and the rerun passes, the red status is stale. Say so on the PR
+  with the run, file the failure as a flake (the gates skill), and merge.
+  Any other red status blocks the merge.
 
 ## Merging a topic PR
 
@@ -81,6 +88,25 @@ Contents:
   branch and marks the topic PR merged.
 - Confirm the topic PR reads `MERGED` before you cut the next topic
   branch.
+
+## Running a topic through a runner agent
+
+An orchestrator may hand each topic to one sub-agent that builds it,
+opens the topic PR, runs the self-review and gets CI green. The
+orchestrator keeps the merge.
+
+- Write the runner's standing brief once and point every runner at it.
+  State each rule outright, not by reference: a runner skips what the
+  brief only implies. In one trial two runners wrote their screen tests
+  after the screens, and one skipped the verifier when the panel found
+  nothing; each stopped once the brief said it (sounddating PR#139,
+  PR#142, PR#144).
+- The brief says, at least: tests first at every layer, the screen tests
+  included, each seen failing; the verifier runs even when the panel
+  finds nothing; never merge; report the final head SHA.
+- Before merging, check the runner's report at its source: the PR head
+  equals the reported SHA, every check on it is green, and the ledger is
+  posted. Merge that SHA, not the branch name.
 
 ## Keeping up with the default branch
 
