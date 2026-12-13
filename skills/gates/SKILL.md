@@ -100,7 +100,8 @@ blocked by a gate is not authorization to move it.
 - **Integration-branch mode.** In a repo whose agent instruction file
   names an integration branch, the agent merges a topic PR into that
   branch on every check green and its self-review ledger posted, with no
-  agentic or human review required (a human may still review); never with a red check or an open
+  agentic or human review required (a human may still review); never with a red check (except a stale
+  landing-bot status, as that mode defines it) or an open
   load-bearing finding. The law applies in full to the integration
   branch's PR to the default branch, which only a human merges. The
   github-workflow skill, Integration-branch mode (opt-in), has the rules.

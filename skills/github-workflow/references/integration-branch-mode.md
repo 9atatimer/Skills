@@ -58,7 +58,8 @@ Contents:
   the agent merges the topic PR itself.
 - Never merge a topic PR with a red check or an open load-bearing
   finding (the gates skill, Spend Review Turns on Load-Bearing Fixes,
-  defines load-bearing).
+  defines load-bearing). The one exception is a stale landing-bot
+  status, below.
 - Green CI counts only if CI runs the tests of every component the topic
   changes. Before the first agent merge, check what the workflows run.
   Where a component has no CI job, add one and make it a required check
@@ -69,11 +70,12 @@ Contents:
   check on the PR head. Do not collect run IDs once and watch them: a check
   that starts after the list was taken is missed.
 - A landing bot may build a topic PR on its own and post its verdict as a
-  status. The status is posted once: rerunning the bot's failed build
-  does not change it. When the failure is in code the topic does not
-  touch and the rerun passes, the red status is stale. Say so on the PR
-  with the run, file the failure as a flake (the gates skill), and merge.
-  Any other red status blocks the merge.
+  status. It posts that status once, and nothing the agent does changes
+  it, a passing rerun of the bot's build included. The status is stale
+  only when two things hold: the failing run's error is in code the topic
+  does not touch, and a rerun of that same build passes. Then say so on
+  the PR with both runs, file the failure as a flake (the gates skill),
+  and merge. Any other red status blocks the merge.
 
 ## Merging a topic PR
 
@@ -96,11 +98,8 @@ opens the topic PR, runs the self-review and gets CI green. The
 orchestrator keeps the merge.
 
 - Write the runner's standing brief once and point every runner at it.
-  State each rule outright, not by reference: a runner skips what the
-  brief only implies. In one trial two runners wrote their screen tests
-  after the screens, and one skipped the verifier when the panel found
-  nothing; each stopped once the brief said it (sounddating PR#139,
-  PR#142, PR#144).
+  State each rule outright, not by reference: a runner skips a rule the
+  brief only implies.
 - The brief says, at least: tests first at every layer, the screen tests
   included, each seen failing; the verifier runs even when the panel
   finds nothing; never merge; report the final head SHA.
