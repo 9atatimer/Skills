@@ -69,9 +69,9 @@ Mitigations what the design commits to, and which phase implements it
 Accepted    risks knowingly carried, with the human who accepted each
 ```
 
-The baseline attacker has open-weight offensive-cyber models at Mythos
-level that do not refuse, so assume a capable, patient, automated actor
-when you fill the Actors row. For an adversary's-eye pass on a design,
+The baseline attacker has frontier-class offensive-security models that
+do not refuse, so assume a capable, patient, automated actor when you fill
+the Actors row. For an adversary's-eye pass on a design,
 load the security-model skill; its output is input to your threat model,
 not a finding.
 

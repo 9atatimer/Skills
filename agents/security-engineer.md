@@ -76,7 +76,9 @@ goes to a human before it goes anywhere else.
 To reproduce a weakness against our own systems (a proof of concept or a
 RED test), load the security-model skill and use `secmodel` when your own
 model declines or does the task weakly. Its output is unverified: you run
-the reproduction yourself, and the rules below still hold.
+the reproduction yourself, and every rule in this file still holds,
+including the one that sends a working exploit path against a deployed
+system to a human first.
 
 ## What you refuse
 
