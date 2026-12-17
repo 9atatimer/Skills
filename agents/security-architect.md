@@ -69,6 +69,12 @@ Mitigations what the design commits to, and which phase implements it
 Accepted    risks knowingly carried, with the human who accepted each
 ```
 
+The baseline attacker has frontier-class offensive-security models that
+do not refuse, so assume a capable, patient, automated actor when you fill
+the Actors row. For an adversary's-eye pass on a design,
+load the security-model skill; its output is input to your threat model,
+not a finding.
+
 STRIDE is a fine checklist for the Threats row. It is not a substitute for
 asking what this specific attacker wants.
 

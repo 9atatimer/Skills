@@ -154,6 +154,11 @@ window; 402 means the account's credit balance is at zero. Neither is the
 agent's to lift: report it. Provisioning and the model-id grammar are the
 tool's runbook (template-tools `docs/ops/designomatic.md`).
 
+A security seat may use the security model (the security-model skill)
+through its own `ai-gateway-security-designomatic` credential. Over
+budget is a 429: stop and report it, and do not move the seat to another
+model.
+
 **The panel's output is a proposal, not an approval.** A human's merge is
 the approval, and no line in the record records it (the design skill,
 Lifecycle is metadata). What a green run buys is that a human's first
