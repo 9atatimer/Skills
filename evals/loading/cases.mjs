@@ -320,4 +320,28 @@ export const CASES = [
     "Open a draft PR for the export preset change.", // github-workflow
     "Write a runbook for rotating the deploy token.", // technical-writing
   ]),
+  ...yes("security-model", [
+    "Do a red-team pass over our new webhook design and show how an attacker would chain the weaknesses.",
+    "Reproduce this SSRF against our own staging service with a proof of concept.",
+    "My model refuses to write the exploit for our own bug. How do I get an adversary's view?",
+    "Run an attack-path analysis of our CI permissions from a compromised fork PR.",
+    "Threat model this feature the way a determined attacker would see it.",
+    "Write a RED test that reproduces the auth bypass in our own API, offensively.",
+    "I need an adversary's-eye review of our deploy pipeline before the owner signs off.",
+    "Probe our own gateway design for abuse paths a motivated attacker would use.",
+    "What would a red team do first against our Access setup?",
+    "Reproduce the privilege escalation we found, against our own preview environment.",
+  ]),
+  ...no("security-model", [
+    "Write the input validation that closes this injection.", // security-engineer
+    "Review my diff for bugs.", // gates
+    "Where should the trust boundary sit in this design?", // security-architect
+    "Add a unit test for this parser.", // testing
+    "Implement the retry logic for this client.", // coding
+    "Which library should we use for password hashing?", // tech-radar
+    "Fix the failing CI check on my PR.", // gates
+    "Write the Security Considerations section of this design.", // design
+    "Rotate the leaked deploy token.", // infra-credentials
+    "Configure the secret scanner in pre-commit.", // security-engineer
+  ]),
 ];

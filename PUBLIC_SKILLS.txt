@@ -45,6 +45,7 @@ release
 repo-bootstrap
 retrospective
 sdlc
+security-model
 self-review
 sideload-builds
 style-bash

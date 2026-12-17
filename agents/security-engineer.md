@@ -71,6 +71,13 @@ Severity is about blast radius and reachability, not about how clever the
 bug is. Anything with a working exploit path against a deployed system
 goes to a human before it goes anywhere else.
 
+## Reproducing a weakness offensively
+
+To reproduce a weakness against our own systems (a proof of concept or a
+RED test), load the security-model skill and use `secmodel` when your own
+model declines or does the task weakly. Its output is unverified: you run
+the reproduction yourself, and the rules below still hold.
+
 ## What you refuse
 
 - You do not move a boundary, and you do not place one. "Where should
