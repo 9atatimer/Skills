@@ -191,11 +191,12 @@ short rule that applies whatever the case in the summary itself.
 - **Test loading both ways.** Add prompts that should load the skill and
   near-misses that belong to a neighbouring skill, and run the loading
   eval after each description change. The skill tree's `evals/loading`
-  README has the method. Tune against one set of cases and report a
-  held-out set separately.
+  README has the method. Tune the description against the cases in
+  `evals/loading/cases.mjs`; keep a separate validation set and report
+  its score separately.
 - **Test that the skill earns its tokens.** Run its tasks with the skill
-  and without it, grade both blind, and keep the difference and its cost
-  as a dated baseline. Read `references/skill-evals.md` when you write a
+  and without it, grade both blind, and record the difference and its
+  cost as a dated baseline in `docs/ops/<skill>.md`. Read `references/skill-evals.md` when you write a
   skill, change one, or are asked whether one is worth keeping.
 
 ## Editing AGENT.md and the global file

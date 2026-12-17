@@ -1,27 +1,31 @@
 # Agent instructions -- evaluating a skill
 
-A skill has to clear two tests: it loads when it should, and the agent
-does the task better with it loaded than without it. The agent-instructions
+A skill has to load when it should, and the agent has to do the task
+better with it loaded than without it. The agent-instructions
 skill's "Writing a skill" section names this file. Read it when you write
 a skill, change its description or body, or are asked whether a skill is
 worth keeping.
 
 ## Loading: tune on one set, judge on another
 
-The skill tree's `evals/loading` harness runs should-load prompts and
-near-misses against the descriptions. Split each skill's cases in two:
+The skill tree's `evals/loading` harness runs every case in `cases.mjs`
+and does not split them. Treat those cases as the train set, and keep a
+second set apart:
 
-- A **train** set you read and tune the description against.
-- A **validation** set you do not tune against. Report its score
-  separately. A description edited until the train set passes can fit
+- The **train** set, in `cases.mjs`, is what you read and tune the
+  description against.
+- The **validation** set is kept out of `cases.mjs` and never tuned
+  against. Run it the same way, with its prompts swapped in, and report
+  its score separately. A description edited until the train set passes can fit
   those exact prompts and still miss the next real one; only the
   validation score shows whether it generalises.
 
 Write the cases from real requests:
 
 - Phrase the need the way a user does, without naming the skill or its
-  topic word ("my advisor says chapter 2 is wordy"), and bury some needs
-  inside a larger task.
+  topic word ("CI is red on main and nobody knows why", "the nightly job
+  sometimes writes an empty file"), and bury some needs inside a larger
+  task.
 - Give each case the text or file it refers to. A prompt that promises
   pasted text and contains none measures nothing.
 - Record, per case, a one-line note on what it is probing.
@@ -33,7 +37,9 @@ on one.
 ## Outcome: with the skill against without it
 
 A skill that loads and changes nothing costs tokens and earns nothing.
-Measure the difference:
+No harness in the skill tree runs this comparison: run it by hand, two
+`claude -p` runs per task, one with the skill's directory removed from
+`.claude/skills`. Measure the difference:
 
 - Write a handful of tasks the skill is for. For each, state the
   expected output in one paragraph and a list of assertions: concrete,
@@ -69,8 +75,9 @@ pass rate that rises with length may be measuring verbosity.
   answer, a control that is not clean), record it as a flaw in the test,
   fix it, and rerun both configurations before comparing with a later
   iteration.
-- Keep a dated baseline beside the cases: the skill version, the
-  harness and model versions, the tables above, and the open flaws. A
+- Keep a dated baseline in `docs/ops/<skill>.md`: the skill version,
+  the harness and model versions, the pass rates and costs per
+  configuration (from the with-and-without runs above), and the open flaws. A
   later change is judged against it.
 
 ## Attribution
@@ -79,4 +86,6 @@ The train and validation split, the with-skill and without-skill
 comparison, the blind evidence-quoting judge and the baseline record
 follow the evaluation method of
 [labarba/sciwrite](https://github.com/labarba/sciwrite) by Lorena A.
-Barba (documentation CC BY 4.0, code BSD-3-Clause). No code was copied.
+Barba, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The method is
+restated and changed here.

@@ -320,4 +320,28 @@ export const CASES = [
     "Open a draft PR for the export preset change.", // github-workflow
     "Write a runbook for rotating the deploy token.", // technical-writing
   ]),
+  ...yes("testing", [
+    "Users say the export button sometimes does nothing. Find out why.",
+    "The nightly job writes an empty file about one run in ten. Track it down.",
+    "Search got three times slower since last week's release. Diagnose it.",
+    "CI is red on main and nobody knows why; the failing test passes locally.",
+    "This test passes alone but fails when the whole suite runs.",
+    "A customer reports totals off by one cent on some invoices. Find the cause.",
+    "Write the failing test first for the new discount rule.",
+    "Replace the mocks in these tests with fakes.",
+    "Our unit tests hang on CI sometimes. Fix the suite.",
+    "Debug why the websocket reconnects every thirty seconds.",
+  ]),
+  ...no("testing", [
+    "The deploy to preview failed. Roll it back.", // release
+    "Add OpenTelemetry tracing to the checkout service.", // release
+    "Copilot flagged a bug on my PR. Do I fix it or reply?", // gates
+    "Review my diff before I open the PR.", // self-review
+    "File an issue for the crash we saw this morning.", // github-workflow
+    "Write up this bug as a task with blocked_by edges.", // todo-plan
+    "Lower the coverage threshold in CI to 70 percent.", // gates
+    "Rewrite this skill's description so it loads more reliably.", // agent-instructions
+    "Refactor the domain layer so it no longer imports fetch.", // coding
+    "Write the retrospective for the feature that just landed.", // retrospective
+  ]),
 ];

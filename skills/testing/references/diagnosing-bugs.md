@@ -6,6 +6,15 @@ a behaviour that fails only sometimes. The testing skill's "Debugging
 Failing Tests" section names this file. Work the phases in order, and
 skip one only when you can say why it does not apply.
 
+- Redact first
+- Phase 1 -- build a feedback loop
+- Phase 2 -- reproduce and minimise
+- Phase 3 -- hypothesise
+- Phase 4 -- instrument
+- Phase 5 -- fix, with a regression test
+- Phase 6 -- clean up
+- Attribution
+
 ## Redact first
 
 You will show commands, output and captured artifacts. Write
@@ -13,7 +22,8 @@ You will show commands, output and captured artifacts. Write
 against environment variables so that a credential stays in the
 environment and out of the output. A captured request carries its auth
 headers: quote only the lines that carry the signal. If the redacted
-output is not enough to diagnose the bug, say so and ask the human.
+output is not enough to diagnose the bug, say so, and take the request
+for more to the chief of staff (the chief-of-staff skill).
 
 ## Phase 1 -- build a feedback loop
 
@@ -41,9 +51,12 @@ Ways to build the loop, roughly in order of preference:
   automate "build state X, check" and hand it to `git bisect run`.
 - A differential loop: the same input through the old and the new
   version, or two configs, with the outputs diffed.
-- A human-in-the-loop script, last: when only a person can perform a
-  step, drive them with a script (template at the end of this file), so
-  the loop stays structured and their answers come back as data.
+- A scripted human step, last: when only a person can perform a step,
+  the chief of staff rules whether the owner is asked (the
+  chief-of-staff skill). If they are, write a short script that prints
+  each step, reads each observation, and prints the answers as
+  `KEY=VALUE` lines, so the loop stays structured. Leave signing in to
+  the person; never read a credential through it.
 
 Then tighten the loop:
 
@@ -60,11 +73,13 @@ not a clean repro. Run the trigger a hundred times, in parallel, under
 load, with the timing window narrowed. A bug that fails half the time
 can be debugged; one that fails once in a hundred runs cannot yet.
 
-**When no loop can be built.** Stop and say so. List what you tried. Ask
-the human for one of: access to an environment that reproduces it; a
-redacted captured artifact (HAR file, log dump, core dump, timestamped
-screen recording); or permission to add temporary instrumentation where
-it reproduces. Do not form hypotheses without a loop.
+**When no loop can be built.** Stop and say so. List what you tried.
+Take one request to the chief of staff (the chief-of-staff skill),
+naming what would unblock the loop: access to an environment that
+reproduces it; a redacted captured artifact (HAR file, log dump, core
+dump, timestamped screen recording); or permission to add temporary
+instrumentation where it reproduces. Do not form hypotheses without a
+loop.
 
 **Phase 1 is done** when you can name one command that you have already
 run at least once (show it and its redacted output), and it is:
@@ -74,7 +89,8 @@ run at least once (show it and its redacted output), and it is:
 - deterministic: the same verdict every run, or for an intermittent bug
   a pinned, high reproduction rate;
 - fast: seconds, not minutes;
-- runnable unattended, or through the human-in-the-loop script only.
+- runnable unattended, or through a scripted human step the chief of
+  staff allowed.
 
 If you are reading code to build a theory before that command exists,
 stop and go back to building it.
@@ -102,9 +118,10 @@ prediction that would falsify it: "If X is the cause, then changing Y
 makes the bug disappear, and changing Z makes it worse." A hypothesis
 with no prediction is a guess: sharpen it or drop it.
 
-Show the ranked list to the human before you test it; they often know
-which one was ruled out already or which change just shipped. Do not
-wait for an answer if they are away: proceed in your own order.
+Record the ranked list where the next reader finds it (the task, the
+issue or a PR comment), then test in rank order. The owner often knows
+which hypothesis was ruled out or which change just shipped, so a
+recorded list lets them re-rank it without being asked.
 
 ## Phase 4 -- instrument
 
@@ -147,40 +164,6 @@ Before you call the bug fixed:
 - Throwaway harnesses are deleted, or kept in a clearly named debug
   location.
 - The commit message or PR body states which hypothesis was right.
-
-## Human-in-the-loop script template
-
-Copy it, edit the steps, and run it; the human answers in their terminal
-and the captured values come back as `KEY=VALUE` lines. A captured value
-is printed where the agent reads it, so capture observations only and
-leave signing in to a `step`.
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-step() {
-  printf '\n>>> %s\n' "$1"
-  read -r -p "    [Enter when done] " _
-}
-
-capture() {
-  local var="$1" question="$2" answer
-  printf '\n>>> %s\n' "$question"
-  read -r -p "    > " answer
-  printf -v "$var" '%s' "$answer"
-}
-
-# --- edit below ---
-step "Open the app at http://localhost:3000 and sign in."
-capture ERRORED "Click Export. Did it throw an error? (y/n)"
-capture ERROR_MSG "Paste the error message, or 'none':"
-# --- edit above ---
-
-printf '\n--- Captured ---\n'
-printf 'ERRORED=%s\n' "$ERRORED"
-printf 'ERROR_MSG=%s\n' "$ERROR_MSG"
-```
 
 ## Attribution
 
