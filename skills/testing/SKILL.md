@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "Phase 4 of the SDLC: writing or reviewing tests in any language -- universal principles -- no hanging tests, no real I/O or sleeps in unit tests, skip (never xfail) anything that might hang, fakes over mocks, RED tests fail because code doesn't exist (never placeholder assertions). Pair with the language-specific testing skill."
+description: "Phase 4 of the SDLC: writing or reviewing tests in any language -- universal principles -- no hanging tests, no real I/O or sleeps in unit tests, skip (never xfail) anything that might hang, fakes over mocks, RED tests fail because code doesn't exist (never placeholder assertions); diagnosing a bug or regression whose cause is not obvious (red-capable feedback loop first). Pair with the language-specific testing skill."
 ---
 
 # Testing Standards (Phase 4: Behaviors)
@@ -316,6 +316,12 @@ Isolate the failing test, fix the simplest failure first, and examine
 both the test and the code under test.
 
 Read `references/workflow-and-debugging.md`, "Debugging Failing Tests", when a test fails and the cause is not obvious.
+
+For a bug whose cause is not obvious -- a reported defect, an
+unexplained red check, a performance regression, an intermittent
+failure -- build a fast, deterministic command that goes red on that
+bug before forming any hypothesis. Read `references/diagnosing-bugs.md`
+when you start on such a bug.
 
 # Test Naming
 
