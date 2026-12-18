@@ -48,8 +48,10 @@ Contents:
   prompt that nobody answers fails the command with `authorization
   timeout`, and in a background job nobody sees the prompt.
 - In a cloud session the platform's GitHub App acts as whoever connected
-  it; the owner connects it as the bot. If the identity is not
-  `9atatimer-bot`, say so and stop.
+  it, and `GH_TOKEN`, `GITHUB_TOKEN` and `GH_AI_TOOLS_PAT` all
+  authenticate as that account. The owner connects it as the bot. If
+  `gh api user --jq .login` is not `9atatimer-bot`, say so and stop
+  before any push, PR, issue or comment.
 - Codex runs on the Codex account of whoever posts `@codex review`; the
   bot has none, so its trigger gets a "create a Codex account" reply and
   no review. Codex stays the owner's to summon, on the owner's quota.

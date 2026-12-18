@@ -71,7 +71,9 @@ PRs land through the tedium merge bot; the rules are in `tedium.toml` on
 - **CODEOWNERS** covers every path (`*`): every
   landing needs a human owner's approval before tedium lands it. Agents
   open PRs as `9atatimer-bot` so the owner can approve; a PR the owner
-  authored can never clear the check and is merged by hand.
+  authored can never clear the check and is merged by hand. Confirm the
+  session's identity before its first push, PR, issue or comment (the
+  github-workflow skill, "Act as the bot identity, never the owner").
 - **`tedium/merge` and `tedium/try` are the bot's build branches**: never
   protect them, never commit to them, never base work on them.
 - Second repo in the go-live rollout, after tds-utils.
