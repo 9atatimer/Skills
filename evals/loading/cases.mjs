@@ -272,6 +272,30 @@ export const CASES = [
     "File a GitHub issue for the bug I found in passing.", // github-workflow
     "Turn the owner's rough idea into a statement of work and user stories.", // concept
   ]),
+  ...yes("shepherd", [
+    "Shepherd PR#212 in this repo until it lands.",
+    "Take over the open PR on feat/login and get it merged to main.",
+    "See PR#88 through to merged. I don't want to hear about it until it lands.",
+    "You own this PR now. Do whatever /try and /land it needs.",
+    "Get the stalled PR#40 landed on the feature branch it targets.",
+    "Babysit this pull request until it merges.",
+    "Another session opened PR#301 and went away. Finish landing it.",
+    "Shepherd the dependency bump PR; CI is red and it has a conflict.",
+    "I'm shepherding PR#17 and a reviewer wants a rewrite of the parser. Do I do it?",
+    "The PR I'm shepherding got approved; what do I still owe before I /land it?",
+  ]),
+  ...no("shepherd", [
+    "Open a PR for the branch I just pushed.", // github-workflow
+    "The lint job failed on my PR after I renamed a module. How do I fix it?", // gates
+    "Copilot left three comments on my PR. How do I triage them?", // gates
+    "Run the adversarial review pass on my branch before anyone reads it.", // self-review
+    "Should I stop and ask the owner which option to pick?", // chief-of-staff
+    "My PR merged; walk the design against what shipped.", // retrospective
+    "Close the issues my merged PR fixed.", // github-workflow
+    "Deploy the merged change to preview.", // release
+    "My own PR is green and approved. What do I comment to land it through tedium?", // github-workflow
+    "Can I disable the flaky test so the gate goes green?", // gates
+  ]),
   ...yes("feature-status", [
     "What features does this project have working today? Give me a status chart.",
     "Make a green/yellow/red chart of which features are done.",
