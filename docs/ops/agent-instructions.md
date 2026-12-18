@@ -45,6 +45,7 @@ a summarizing fetch. Check a phrase against the page before quoting it.
 | [Hacker News thread 49595338](https://news.ycombinator.com/item?id=49595338) | 2026-09-07 | deterministic work in a script, judgement in prose; write a skill from a failed case |
 | [Hacker News thread 50251993](https://news.ycombinator.com/item?id=50251993) | 2026-10-26 | agents add text and do not remove it; prune on purpose |
 | [Hacker News thread 50445763](https://news.ycombinator.com/item?id=50445763) | 2026-11-10 | re-evaluate skills at each model release |
+| [labarba/sciwrite evals and BASELINE.md](https://github.com/labarba/sciwrite) (Lorena A. Barba, CC BY 4.0) | read 2026-12-14 | train and validation loading sets; with-skill against without-skill runs; blind judge that quotes evidence; format checks kept apart from substance; dated baseline with known test flaws (`references/skill-evals.md`) |
 
 ## Where the sources disagree
 
