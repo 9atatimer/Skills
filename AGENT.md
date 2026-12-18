@@ -71,7 +71,12 @@ PRs land through the tedium merge bot; the rules are in `tedium.toml` on
 - **CODEOWNERS** covers every path (`*`): every
   landing needs a human owner's approval before tedium lands it. Agents
   open PRs as `9atatimer-bot` so the owner can approve; a PR the owner
-  authored can never clear the check and is merged by hand.
+  authored can never clear the check and is merged by hand. Before the
+  first push, PR, issue or comment of a session, run `gh api user --jq
+  .login`; if it is not `9atatimer-bot`, stop and say so. A cloud
+  session's `GH_TOKEN`, `GITHUB_TOKEN` and `GH_AI_TOOLS_PAT` all carry
+  whoever connected the GitHub App, which can be the owner (the
+  github-workflow skill, "Act as the bot identity, never the owner").
 - **`tedium/merge` and `tedium/try` are the bot's build branches**: never
   protect them, never commit to them, never base work on them.
 - Second repo in the go-live rollout, after tds-utils.
