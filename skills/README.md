@@ -33,7 +33,9 @@ epilogue, typically invoked as `/wrapup`), and the tool skills
 are loaded whenever their subject comes up. `chief-of-staff` is also
 not a phase: it is loaded when an agent is about to ask the owner a
 question, and holds the Picks list and the chief of staff that rules
-Decide or Escalate on the brief it is given.
+Decide or Escalate on the brief it is given. `shepherd` is loaded when
+the owner hands a session an existing PR to drive to merged; it makes
+that PR the session's own under the `github-workflow` and `gates` rules.
 
 Neither are the platform skills. `iac` is the umbrella for declared
 infrastructure (where Terraform lives, authority, state); the Cloudflare
