@@ -12,6 +12,7 @@ Contents:
 - Branches
 - Who approves a merge
 - Merging a topic PR
+- Running a topic through a runner agent
 - Keeping up with the default branch
 - Decisions that are the owner's
 - When to stop and ask
@@ -57,7 +58,8 @@ Contents:
   the agent merges the topic PR itself.
 - Never merge a topic PR with a red check or an open load-bearing
   finding (the gates skill, Spend Review Turns on Load-Bearing Fixes,
-  defines load-bearing).
+  defines load-bearing). The one exception is a stale landing-bot
+  status, below.
 - Green CI counts only if CI runs the tests of every component the topic
   changes. Before the first agent merge, check what the workflows run.
   Where a component has no CI job, add one and make it a required check
@@ -67,6 +69,13 @@ Contents:
 - Wait for checks with `gh pr checks <pr> --watch`, which follows every
   check on the PR head. Do not collect run IDs once and watch them: a check
   that starts after the list was taken is missed.
+- A landing bot may build a topic PR on its own and post its verdict as a
+  status. It posts that status once, and nothing the agent does changes
+  it, a passing rerun of the bot's build included. The status is stale
+  only when two things hold: the failing run's error is in code the topic
+  does not touch, and a rerun of that same build passes. Then say so on
+  the PR with both runs, file the failure as a flake (the gates skill),
+  and merge. Any other red status blocks the merge.
 
 ## Merging a topic PR
 
@@ -81,6 +90,22 @@ Contents:
   branch and marks the topic PR merged.
 - Confirm the topic PR reads `MERGED` before you cut the next topic
   branch.
+
+## Running a topic through a runner agent
+
+An orchestrator may hand each topic to one sub-agent that builds it,
+opens the topic PR, runs the self-review and gets CI green. The
+orchestrator keeps the merge.
+
+- Write the runner's standing brief once and point every runner at it.
+  State each rule outright, not by reference: a runner skips a rule the
+  brief only implies.
+- The brief says, at least: tests first at every layer, the screen tests
+  included, each seen failing; the verifier runs even when the panel
+  finds nothing; never merge; report the final head SHA.
+- Before merging, check the runner's report at its source: the PR head
+  equals the reported SHA, every check on it is green, and the ledger is
+  posted. Merge that SHA, not the branch name.
 
 ## Keeping up with the default branch
 
